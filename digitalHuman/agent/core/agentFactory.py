@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   agentFactory.py
-@Author  :   一力辉 
 '''
 
 from ..builder import AGENTS

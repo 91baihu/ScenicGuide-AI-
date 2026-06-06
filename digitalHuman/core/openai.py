@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   openai.py
-@Author  :   一力辉
 '''
 
 from openai import AsyncOpenAI

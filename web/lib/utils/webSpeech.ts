@@ -36,11 +36,11 @@ export interface SpeechRecognition extends EventTarget {
   abort(): void;
 }
 
-declare var SpeechRecognition: {
+declare const SpeechRecognition: {
   new (): SpeechRecognition;
 };
 
-declare var webkitSpeechRecognition: {
+declare const webkitSpeechRecognition: {
   new (): SpeechRecognition;
 };
 
@@ -55,7 +55,7 @@ export type SpeechRecognitionCallbacks = {
  * Check if browser speech recognition is available
  */
 export function isWebSpeechSupported(): boolean {
-  return !!(typeof window !== 'undefined' && (window.SpeechRecognition || (window as any).webkitSpeechRecognition));
+  return !!(typeof window !== 'undefined' && ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition));
 }
 
 /**

@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   ttsApi.py
-@Author  :   一力辉 
 '''
 
 import json

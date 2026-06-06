@@ -4,9 +4,7 @@
 
 > *Live2D × DeepSeek 大模型，AI驱动的景区数字导游系统*
 
-Fork 自 [awesome-digital-human-live2d](https://github.com/wan-h/awesome-digital-human-live2d)，精简改造为纯在线景区导游应用。
-
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Python](https://img.shields.io/badge/python-3.9+-green.svg)](https://www.python.org/)
 [![Node](https://img.shields.io/badge/node-18+-green.svg)](https://nodejs.org/)
 
@@ -314,7 +312,7 @@ EdgeTTS 依赖 ffmpeg 进行音频处理。安装方法：
 ```bash
 cd "项目所在路径"
 python main.py
-```
+``` 
 
 > **怎么找到正确路径？** 在文件管理器中打开项目文件夹，点击地址栏复制完整路径，然后在终端中执行 `cd "粘贴的路径"`。
 
@@ -353,10 +351,6 @@ kill -9 <PID>
 ```
 
 ---
-
-## 致谢
-
-Fork 自 [awesome-digital-human-live2d](https://github.com/wan-h/awesome-digital-human-live2d)，感谢原作者 **一力辉** 的开源贡献。
 
 ### 依赖的开源项目
 - [Live2D Cubism SDK](https://www.live2d.com/)

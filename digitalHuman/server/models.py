@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   models.py
-@Author  :   一力辉
 '''
 
 from typing import List, Dict, Union

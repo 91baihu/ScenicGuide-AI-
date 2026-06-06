@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   enginePool.py
-@Author  :   一力辉 
 '''
 
 from threading import RLock

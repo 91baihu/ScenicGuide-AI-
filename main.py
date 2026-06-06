@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   main.py
-@Author  :   一力辉
 '''
 
 import shutil

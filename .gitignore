@@ -26,7 +26,3 @@ volumes
 config.yaml
 .DS_Store
 
-
-git remote add origin https://github.com/91baihu/ScenicGuide-AI.git
-git branch -M main
-git push -u origin main

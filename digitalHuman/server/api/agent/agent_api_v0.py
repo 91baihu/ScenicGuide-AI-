@@ -2,7 +2,6 @@ from typing import Dict
 # -*- coding: utf-8 -*-
 '''
 @File    :   agentApi.py
-@Author  :   一力辉 
 '''
 
 from fastapi import APIRouter

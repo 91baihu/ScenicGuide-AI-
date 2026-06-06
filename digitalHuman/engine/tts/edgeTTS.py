@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   edgeTTS.py
-@Author  :   一力辉 
 '''
 
 

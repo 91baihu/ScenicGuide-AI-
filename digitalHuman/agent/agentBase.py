@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   engineBase.py
-@Author  :   一力辉 
 '''
 
 from uuid import uuid4

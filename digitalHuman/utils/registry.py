@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   registry.py
-@Author  :   一力辉 
 '''
 
 __all__ = ['Registry']

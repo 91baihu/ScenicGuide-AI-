@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   audio.py
-@Author  :   一力辉
 '''
 
 

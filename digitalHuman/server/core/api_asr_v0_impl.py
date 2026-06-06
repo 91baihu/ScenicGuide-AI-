@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   asr_api_v0_impl.py
-@Author  :   一力辉
 '''
 
 import json

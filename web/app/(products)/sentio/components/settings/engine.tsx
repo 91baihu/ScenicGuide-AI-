@@ -83,14 +83,21 @@ export const EngineTab = memo(({ engineType }: { engineType: ENGINE_TYPE }) => {
     const t = useTranslations('Products.sentio.settings');
     const { clearChatRecord } = useChatRecordStore();
     const { chatMode } = useSentioChatModeStore();
+    // Call all hooks unconditionally at the top level
+    const asrStore = useSentioAsrStore();
+    const ttsStore = useSentioTtsStore();
+    const agentStore = useSentioAgentStore();
+
     const { enable, engine, settings, setEnable, setInferType, setEngine, setSettings } = (() => {
         switch (engineType) {
             case ENGINE_TYPE.ASR:
-                return useSentioAsrStore();
+                return asrStore;
             case ENGINE_TYPE.TTS:
-                return useSentioTtsStore();
+                return ttsStore;
             case ENGINE_TYPE.AGENT:
-                return useSentioAgentStore();
+                return agentStore;
+            default:
+                return agentStore;
         }
     })();
 

@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   api.py
-@Author  :   一力辉 
 '''
 
 from contextlib import asynccontextmanager

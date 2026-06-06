@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   header.py
-@Author  :   一力辉
 '''
 
 from typing import Annotated

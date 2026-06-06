@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   ttsFactory.py
-@Author  :   一力辉 
 '''
 
 from ..builder import LLMEngines

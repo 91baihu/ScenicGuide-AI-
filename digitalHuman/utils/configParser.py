@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   configParser.py
-@Author  :   一力辉 
 '''
 
 import os

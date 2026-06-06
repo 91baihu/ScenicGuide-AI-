@@ -15,7 +15,7 @@ interface SentioChatRecordState {
 export const useChatRecordStore = create<SentioChatRecordState>()(
     persist(
         (set) => ({
-            chatRecord: [],
+            chatRecord: [] as ChatMessage[],
             addChatRecord: (message: ChatMessage) => set((state) => ({ chatRecord: [...state.chatRecord, message] })),
             getLastRecord: () => { 
                 const chatRecord: ChatMessage[] = useChatRecordStore.getState().chatRecord;
@@ -156,7 +156,7 @@ interface SentioBackgroundState {
 export const useSentioBackgroundStore = create<SentioBackgroundState>()(
     persist(
         (set) => ({
-            background: null,
+            background: null as ResourceModel | null,
             setBackground: (by: ResourceModel | null) => set((state) => ({ background: by })),
         }),
         {
@@ -173,7 +173,7 @@ interface SentioCharacterState {
 export const useSentioCharacterStore = create<SentioCharacterState>()(
     persist(
         (set) => ({
-            character: null,
+            character: null as ResourceModel | null,
             setCharacter: (by: ResourceModel | null) => set((state) => ({ character: by })),
         }),
         {

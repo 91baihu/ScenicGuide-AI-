@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   app.py
-@Author  :   一力辉 
 '''
 
 import uvicorn

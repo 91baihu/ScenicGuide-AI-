@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   parse.py
-@Author  :   一力辉
 '''
 
 from typing import AsyncGenerator
