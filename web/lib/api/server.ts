@@ -279,3 +279,26 @@ export function api_get_engine_config(
             return api_agent_get_config(engine);
     }
 }
+
+// =========================== Agent Config APIs ===========================
+
+export async function api_agent_save_config(
+    api_key: string,
+): Promise<{ status: string; message: string }> {
+    const path = `${AGENT_PATH}/config/save`;
+    const body = JSON.stringify({ api_key });
+    return post(path, body, null).then((response: any) => {
+        return response;
+    }).catch(() => {
+        return { status: 'error', message: '保存失败，请检查网络连接' };
+    });
+}
+
+export async function api_agent_load_config(): Promise<{ api_key?: string; base_url?: string; model?: string }> {
+    const path = `${AGENT_PATH}/config/load`;
+    return get(path, null).then((response: any) => {
+        return response || {};
+    }).catch(() => {
+        return {};
+    });
+}

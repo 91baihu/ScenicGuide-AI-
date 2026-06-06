@@ -1,0 +1,35 @@
+NAME: "DeepSeek"
+VERSION: "v0.0.1"
+DESC: "DeepSeek大模型API (兼容OpenAI协议)"
+META: {
+  official: "https://platform.deepseek.com/",
+  configuration: "https://platform.deepseek.com/api_keys",
+  tips: "前往DeepSeek官网获取API Key后填入即可使用。",
+  fee: "paid"
+}
+PARAMETERS: [
+  {
+    name: "model",
+    description: "DeepSeek模型",
+    type: "string",
+    required: false,
+    choices: ["deepseek-v4-flash", "deepseek-v4-pro"],
+    default: "deepseek-v4-flash"
+  },
+  {
+    name: "base_url",
+    description: "API地址 (固定)",
+    type: "string",
+    required: false,
+    choices: [],
+    default: "https://api.deepseek.com/v1"
+  },
+  {
+    name: "api_key",
+    description: "API密钥 (必填)",
+    type: "string",
+    required: true,
+    choices: [],
+    default: "sk-efc28db22ea548a7ad66b8709073a46f"
+  }
+]

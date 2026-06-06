@@ -16,6 +16,7 @@ import { Tabs, Tab } from "@heroui/react";
 import { useSentioThemeStore } from '@/lib/store/sentio';
 import { BasicTab } from './components/settings/basic';
 import { ASRTab, TTSTab, AgentTab } from './components/settings/engine'
+import { BackgroundTab } from './components/settings/background';
 import { APP_TYPE } from '@/lib/protocol';
 
 function FreedomSettingsTabs() {
@@ -24,6 +25,9 @@ function FreedomSettingsTabs() {
         <Tabs aria-label="Settings" destroyInactiveTabPanel={false}>
             <Tab key='basic' title={t('basic.title')}>
                 <BasicTab />
+            </Tab>
+            <Tab key='background' title={t('background.title')}>
+                <BackgroundTab />
             </Tab>
             <Tab key='asr' title={t('asr.title')}>
                 <ASRTab />

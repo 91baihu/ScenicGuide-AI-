@@ -12,9 +12,9 @@ from digitalHuman.protocol import RoleMessage
 class OpenaiLLM():
     @staticmethod
     async def chat(
-        base_url: str, 
-        api_key: str, 
-        model: str, 
+        base_url: str,
+        api_key: str,
+        model: str,
         messages: List[RoleMessage],
         **kwargs
     ) -> AsyncGenerator[ChatCompletionChunk, None]:

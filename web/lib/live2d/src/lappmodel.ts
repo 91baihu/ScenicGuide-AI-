@@ -131,12 +131,18 @@ export class LAppModel extends CubismUserModel {
             );
             return new ArrayBuffer(0);
           }
+          return new ArrayBuffer(0);
         })
         .then(arrayBuffer => {
-          this.loadModel(arrayBuffer, this._mocConsistency);
+          if (arrayBuffer && arrayBuffer.byteLength > 0) {
+            this.loadModel(arrayBuffer, this._mocConsistency);
+          }
           this._state = LoadStep.LoadExpression;
-
-          // callback
+          loadCubismExpression();
+        })
+        .catch(error => {
+          CubismLogError(`Model load error: ${error}`);
+          this._state = LoadStep.LoadExpression;
           loadCubismExpression();
         });
 

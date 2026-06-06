@@ -11,7 +11,7 @@ import { Spinner } from "@heroui/react";
 export default function App() {
     const { setAppConfig } = useAppConfig();
     const [ isLoading, setIsLoading ] = useState(true);
-    
+
     // 初始化应用
     useEffect(() => {
         setAppConfig(null);

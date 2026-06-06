@@ -20,18 +20,18 @@ import {
     Switch,
     Select,
     SelectItem,
-    Link,
     useDraggable,
-    addToast
+    addToast,
+    Textarea,
+    Spinner
 } from "@heroui/react";
-import { useSentioBackgroundStore, useSentioCharacterStore } from '@/lib/store/sentio';
-import { 
-    BACKGROUND_TYPE, 
-    ResourceModel, 
-    CHARACTER_TYPE, 
+import { useSentioBackgroundStore, useSentioCharacterStore, useSentioAgentStore } from '@/lib/store/sentio';
+import {
+    BACKGROUND_TYPE,
+    ResourceModel,
+    CHARACTER_TYPE,
     RESOURCE_TYPE
 } from '@/lib/protocol';
-import { BUSINESS_COOPERATION_URL } from '@/lib/constants';
 import * as CONSTANTS from '@/lib/constants';
 import { getSrcPath } from '@/lib/path';
 import { useLive2D } from './hooks/live2d';
@@ -257,7 +257,6 @@ function CharactersTab() {
                         </Select>
                     </div>
 
-                    <Link className='hover:underline text-sm w-fit ml-2' href={BUSINESS_COOPERATION_URL} color='warning' isExternal>👉 定制人物模型</Link>
                     <ImagesList
                         current={character}
                         descs={characters}
@@ -271,6 +270,118 @@ function CharactersTab() {
     )
 }
 
+function CustomImagesTab() {
+    const [images, setImages] = useState<{ name: string; dataUrl: string; analysis: string }[]>([]);
+    const [analyzing, setAnalyzing] = useState<string | null>(null);
+    const [analysisResult, setAnalysisResult] = useState('');
+    const fileRef = useRef<HTMLInputElement>(null);
+    const { settings: agentSettings } = useSentioAgentStore();
+
+    const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = e.target.files;
+        if (!files) return;
+        for (const file of Array.from(files)) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                setImages(prev => [...prev, { name: file.name, dataUrl: reader.result as string, analysis: '' }]);
+            };
+            reader.readAsDataURL(file);
+        }
+        if (fileRef.current) fileRef.current.value = '';
+    };
+
+    const handleAnalyze = async (imageName: string, dataUrl: string) => {
+        setAnalyzing(imageName);
+        setAnalysisResult('');
+        try {
+            const base64 = dataUrl.split(',')[1];
+            const apiKey = agentSettings.api_key || '';
+            if (!apiKey) {
+                setAnalysisResult('请先在设置中配置API Key以启用图片识别功能。');
+                setAnalyzing(null);
+                return;
+            }
+            const r = await fetch('http://localhost:8880/api/multimodal/analyze', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    image_base64: base64,
+                    question: '请详细描述这张图片的内容，包括场景、物体、颜色、氛围等，并结合景区导游的视角进行介绍。',
+                    model: agentSettings.model || 'deepseek-v4-flash',
+                    base_url: agentSettings.base_url || 'https://api.deepseek.com',
+                    api_key: apiKey,
+                }),
+            });
+            const text = await r.text();
+            let content = '';
+            for (const line of text.split('\n')) {
+                if (line.startsWith('data:')) {
+                    const d = line.replace('data: ', '');
+                    if (d !== 'Done') content += d;
+                }
+            }
+            setAnalysisResult(content);
+            setImages(prev => prev.map(img => img.name === imageName ? { ...img, analysis: content } : img));
+        } catch (e: any) {
+            setAnalysisResult('识别失败: ' + e.message);
+        }
+        setAnalyzing(null);
+    };
+
+    const handleRemove = (name: string) => {
+        setImages(prev => prev.filter(img => img.name !== name));
+    };
+
+    return (
+        <Card>
+            <CardBody>
+                <div className="flex flex-col gap-4 max-h-96 overflow-y-auto">
+                    <div className="flex gap-2">
+                        <Button color="primary" onPress={() => fileRef.current?.click()}>
+                            导入图片
+                        </Button>
+                        <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={handleUpload} />
+                        <p className="text-gray-400 text-sm self-center">支持 JPG/PNG/WebP，可多选</p>
+                    </div>
+
+                    {images.length > 0 && (
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            {images.map(img => (
+                                <Card key={img.name} className="relative">
+                                    <CardBody className="p-2">
+                                        <img src={img.dataUrl} alt={img.name} className="w-full h-32 object-cover rounded-lg" />
+                                        <p className="text-xs mt-1 truncate">{img.name}</p>
+                                        <div className="flex gap-1 mt-1">
+                                            <Button size="sm" color="secondary" variant="flat"
+                                                isDisabled={analyzing === img.name}
+                                                onPress={() => handleAnalyze(img.name, img.dataUrl)}>
+                                                {analyzing === img.name ? <Spinner size="sm" /> : '识别'}
+                                            </Button>
+                                            <Button size="sm" color="danger" variant="light" onPress={() => handleRemove(img.name)}>
+                                                删除
+                                            </Button>
+                                        </div>
+                                        {img.analysis && (
+                                            <p className="text-xs text-gray-300 mt-2 max-h-20 overflow-y-auto">{img.analysis}</p>
+                                        )}
+                                    </CardBody>
+                                </Card>
+                            ))}
+                        </div>
+                    )}
+
+                    {analysisResult && (
+                        <div className="bg-gray-800 rounded-xl p-4">
+                            <p className="font-bold text-sm mb-1">识别结果：</p>
+                            <p className="text-sm text-gray-300 whitespace-pre-wrap">{analysisResult}</p>
+                        </div>
+                    )}
+                </div>
+            </CardBody>
+        </Card>
+    );
+}
+
 function GalleryTabs() {
     const t = useTranslations('Products.sentio.gallery');
     return (
@@ -280,6 +391,9 @@ function GalleryTabs() {
             </Tab>
             <Tab key='backgrounds' title={t('backgrounds.title')}>
                 <BackgroundsTab />
+            </Tab>
+            <Tab key='images' title="图片素材">
+                <CustomImagesTab />
             </Tab>
         </Tabs>
     )

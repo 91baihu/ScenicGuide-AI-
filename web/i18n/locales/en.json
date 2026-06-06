@@ -1,7 +1,7 @@
 {
   "Metadata": {
-    "title": "Walk In The Light",
-    "description": "Walk In The Light"
+    "title": "JingXiaoYou — ScenicGuide AI",
+    "description": "JingXiaoYou — Let Every Scenery Speak. Live2D × LLM, AI-Powered Digital Tour Guide"
   },
   "Common": {
     "close": "Close",
@@ -120,6 +120,9 @@
         },
         "agent": {
           "title": "AI Agent"
+        },
+        "background": {
+          "title": "Background"
         }
       },
       "gallery": {

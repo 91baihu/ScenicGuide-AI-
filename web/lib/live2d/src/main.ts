@@ -14,7 +14,12 @@ import * as LAppDefine from './lappdefine';
 window.addEventListener(
   'load',
   (): void => {
-    // Initialize WebGL and create the application instance
+    // Only initialize if React hasn't already done it (via live2d.tsx)
+    // Check if canvas exists before initializing
+    const canvas = document.getElementById('live2dCanvas');
+    if (!canvas) {
+      return; // React hasn't mounted yet, skip (React will init later)
+    }
     if (!LAppDelegate.getInstance().initialize()) {
       return;
     }

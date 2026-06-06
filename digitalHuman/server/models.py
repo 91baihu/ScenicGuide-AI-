@@ -49,3 +49,4 @@ class ConversationInput(BaseModel):
 
 class ConversationIdResp(BaseResponse):
     data: str
+

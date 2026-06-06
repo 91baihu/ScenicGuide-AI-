@@ -63,9 +63,9 @@ def api_get_asr_param(engine: str):
 # ========================= 执行asr引擎 ===========================
 @router.post("/engine", response_model=ASREngineOutput, summary="LLM Inference")
 
-async def api_agent_infer(item: LLMEngineInput, header: HeaderInfo):
+async def api_agent_infer(header: HeaderInfo, item: LLMEngineInput):
     if item.engine.lower() == "default":
-        item.engine = config.SERVER.LLM.DEFAULT
+        item.engine = config.SERVER.ENGINES.LLM.DEFAULT
     response = Response()
     try:
         input = TextMessage(data=item.data)

@@ -12,11 +12,11 @@ import {
     addToast
 } from "@heroui/react";
 import { Card, CardBody } from "@heroui/react";
-import { 
-    api_get_engine_list, 
-    api_get_engine_default, 
-    api_get_engine_config, 
-    api_tts_get_voice 
+import {
+    api_get_engine_list,
+    api_get_engine_default,
+    api_get_engine_config,
+    api_tts_get_voice,
 } from '@/lib/api/server';
 import { ENGINE_TYPE, EngineParamDesc, EngineDesc, IFER_TYPE, CHAT_MODE } from '@/lib/protocol';
 import {
@@ -102,29 +102,43 @@ export const EngineTab = memo(({ engineType }: { engineType: ENGINE_TYPE }) => {
     const getEngineParams = (engineType: ENGINE_TYPE, engine: string) => {
         // 获取当前引擎配置参数
         api_get_engine_config(engineType, engine).then((params) => {
-            // 更新参数列表
-            let newSettings: { [key: string]: any } = {};
-            for (var id in params) {
-                let param = params[id];
-                newSettings[param.name] = param.default;
-            }
-            // 后端参数数量更新, 根据数量进行热更新
-            if (Object.keys(settings).length != params.length) {
-                setSettings(newSettings);
-            }
-            // 填充默认值
-            if (Object.keys(newSettings).length > 0) {
-                for (var id in params) {
-                    let param = params[id];
-                    if (param.name in settings) {
-                        param.default = settings[param.name];
-                    }
+            // 获取当前store中的最新settings (避免闭包过期)
+            const currentSettings = (() => {
+                switch (engineType) {
+                    case ENGINE_TYPE.ASR: return useSentioAsrStore.getState().settings;
+                    case ENGINE_TYPE.TTS: return useSentioTtsStore.getState().settings;
+                    case ENGINE_TYPE.AGENT: return useSentioAgentStore.getState().settings;
                 }
+            })() || {};
+
+            // 用 defaults 打底，再用已存储的值覆盖（空值回退到默认）
+            // 安全策略：api_key 等敏感字段不存入前端 localStorage
+            let mergedSettings: { [key: string]: any } = {};
+            for (let id in params) {
+                let param = params[id];
+                let storedVal = currentSettings[param.name];
+                let isSecret = param.name.includes('key') || param.name.includes('token') || param.name.includes('secret');
+                if (isSecret) {
+                    // 敏感字段只用服务端默认值，不从前端存储读取
+                    mergedSettings[param.name] = param.default;
+                } else {
+                    mergedSettings[param.name] = (param.name in currentSettings && storedVal !== '' && storedVal !== null && storedVal !== undefined)
+                        ? storedVal
+                        : param.default;
+                }
+            }
+            // 总是更新 settings (保留用户之前填的值)
+            setSettings(mergedSettings);
+
+            // 更新 param 的 default 为当前值 (让 UI 显示已存储的值)
+            for (let id in params) {
+                let param = params[id];
+                param.default = mergedSettings[param.name];
             }
             engineParams.current = params;
 
             // 获取TTS支持的语音列表(支持获取语音列表的引擎)
-            if (engineType == ENGINE_TYPE.TTS && 'voice' in newSettings) {
+            if (engineType == ENGINE_TYPE.TTS && 'voice' in mergedSettings) {
                 console.log('set voice', settings)
                 api_tts_get_voice(engine, settings).then((voices) => {
                     // 填充声音列表
@@ -156,6 +170,13 @@ export const EngineTab = memo(({ engineType }: { engineType: ENGINE_TYPE }) => {
         setEngine(e);
         setInferType(engineList.current[e].infer_type as IFER_TYPE);
         getEngineParams(engineType, e);
+    };
+
+    const handleSave = () => {
+        addToast({
+            title: '配置已保存',
+            color: 'success',
+        });
     };
 
     useEffect(() => {
@@ -212,12 +233,12 @@ export const EngineTab = memo(({ engineType }: { engineType: ENGINE_TYPE }) => {
         <Card>
             <CardBody className="p-4">
                 <div className="flex flex-col gap-4">
-                    <EnineEnable 
-                        show={engineType != ENGINE_TYPE.AGENT} 
+                    <EnineEnable
+                        show={engineType != ENGINE_TYPE.AGENT}
                         onSelect={(onSelected) => setEnable(onSelected)}
                     />
                     {
-                        enable &&
+                        (enable || engineType === ENGINE_TYPE.AGENT) &&
                         <>
                             <div className="flex flex-col gap-1">
                                 <p className="m-2 text-lg">{t('selectEngine')}</p>
@@ -240,7 +261,13 @@ export const EngineTab = memo(({ engineType }: { engineType: ENGINE_TYPE }) => {
                                         isLoadingEngineParams?
                                         <ParamsLoading />
                                         :
-                                        <ParamsList params={engineParams.current} settings={settings} setSettings={setSettings}/>
+                                        <ParamsList
+                                            params={engineParams.current}
+                                            settings={settings}
+                                            setSettings={setSettings}
+                                            showSave={engineType === ENGINE_TYPE.AGENT}
+                                            onSave={engineType === ENGINE_TYPE.AGENT ? handleSave : undefined}
+                                        />
                                     }
                                 </div>
                             </div>

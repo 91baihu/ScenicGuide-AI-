@@ -40,16 +40,15 @@ async def asr_stream_infer(user: UserDesc, websocket: WebSocket):
     client_waitting = True
     while client_waitting:
         action, payload = await WebSocketHandler.recv_message(websocket)
-        match action:
-            case WS_RECV_ACTION_TYPE.PING:
-                await WebSocketHandler.send_message(websocket, WS_SEND_ACTION_TYPE.PONG, b'')
-            case WS_RECV_ACTION_TYPE.ENGINE_START:
-                # 解析payload
-                items = EngineInput.model_validate_json(payload)
-                client_waitting = False
-            case _:
-                await WebSocketHandler.send_message(websocket, WS_SEND_ACTION_TYPE.ERROR, 'First action must be ENGINE_START | PING')
-                return
+        if action == WS_RECV_ACTION_TYPE.PING:
+            await WebSocketHandler.send_message(websocket, WS_SEND_ACTION_TYPE.PONG, b'')
+        elif action == WS_RECV_ACTION_TYPE.ENGINE_START:
+            # 解析payload
+            items = EngineInput.model_validate_json(payload)
+            client_waitting = False
+        else:
+            await WebSocketHandler.send_message(websocket, WS_SEND_ACTION_TYPE.ERROR, 'First action must be ENGINE_START | PING')
+            return
     if items.engine.lower() == "default":
         items.engine = config.SERVER.ENGINES.ASR.DEFAULT
     engine = enginePool.getEngine(ENGINE_TYPE.ASR, items.engine)

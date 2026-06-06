@@ -1,13 +1,17 @@
-import { memo, use } from 'react';
+import { memo, useState } from 'react';
 import { EngineParamDesc, PARAM_TYPE } from '@/lib/protocol';
 import {
     Autocomplete,
     AutocompleteItem,
+    Button,
     Input,
-    Skeleton
+    Skeleton,
+    Switch,
+    addToast,
 } from "@heroui/react";
 import VoiceSelector from "../selector/voiceSelector";
 import { ValueSlider } from "@/components/slider/valueSlider";
+import { api_agent_save_config } from '@/lib/api/server';
 
 export function ParamsLoading() {
     return (
@@ -26,14 +30,33 @@ export function ParamsLoading() {
 }
 
 export const ParamsList = memo(({
-    params, 
+    params,
     settings,
-    setSettings
+    setSettings,
+    showSave = false,
+    onSave,
 }: {
-    params: EngineParamDesc[], 
+    params: EngineParamDesc[],
     settings: {[key: string]: any},
-    setSettings: (settings: { [key: string]: any }) => void
+    setSettings: (settings: { [key: string]: any }) => void,
+    showSave?: boolean,
+    onSave?: () => void,
 }) => {
+    const [saving, setSaving] = useState(false);
+
+    const handleSave = async () => {
+        setSaving(true);
+        const apiKey = (settings['api_key'] as string) || '';
+
+        const saveResult = await api_agent_save_config(apiKey);
+        if (saveResult.status === 'ok') {
+            addToast({ title: '✅ ' + saveResult.message, color: 'success' });
+        } else {
+            addToast({ title: '❌ ' + saveResult.message, color: 'danger' });
+        }
+        setSaving(false);
+    };
+
     return (
         <>
             {
@@ -45,7 +68,7 @@ export const ParamsList = memo(({
                                 // 可选字符串类型
                                 return (
                                     config.name == 'voice' ?
-                                    <VoiceSelector 
+                                    <VoiceSelector
                                         name={config.name}
                                         key={config.name}
                                         description={config.description}
@@ -56,9 +79,8 @@ export const ParamsList = memo(({
                                     :
                                     <Autocomplete
                                         className="max-w-md"
-                                        isReadOnly={true}
                                         name={config.name}
-                                        label={config.name}
+                                        label={config.description || config.name}
                                         key={config.name}
                                         required={config.required}
                                         placeholder={config.description}
@@ -77,15 +99,17 @@ export const ParamsList = memo(({
                                     </Autocomplete>
                                 )
                             } else {
-                                // 可输入字符串类型
+                                // 可输入字符串类型 (api_key类用password模式)
+                                const isSecret = config.name.includes('key') || config.name.includes('token') || config.name.includes('secret')
                                 return (
                                     <Input
                                         className="max-w-md"
                                         name={config.name}
-                                        label={config.name}
+                                        label={config.description || config.name}
                                         key={config.name}
                                         required={config.required}
                                         placeholder={config.description}
+                                        type={isSecret ? 'password' : 'text'}
                                         value={settings[config.name] as string}
                                         onValueChange={
                                             (value) => {
@@ -122,9 +146,8 @@ export const ParamsList = memo(({
                                 return (
                                     <Autocomplete
                                         className="max-w-xs"
-                                        isReadOnly={true}
                                         name={config.name}
-                                        label={config.name}
+                                        label={config.description || config.name}
                                         key={config.name}
                                         required={config.required}
                                         placeholder={config.description}
@@ -143,12 +166,37 @@ export const ParamsList = memo(({
                                     </Autocomplete>
                                 )
                             }
-                        // TODO: 布尔类型
+                        // 布尔类型
                         case PARAM_TYPE.BOOL:
-                            return;
+                            return (
+                                <div key={config.name} className="flex flex-row items-center gap-3">
+                                    <p className="text-sm text-gray-400">{config.description || config.name}</p>
+                                    <Switch
+                                        isSelected={settings[config.name] as boolean}
+                                        color="primary"
+                                        onValueChange={(on) => {
+                                            setSettings({ ...settings, [config.name]: on })
+                                        }}
+                                    />
+                                </div>
+                            );
                     }
                 })
             }
+            {/* 保存按钮 */}
+            {showSave && (
+                <div className="flex flex-col gap-3 mt-4 pt-4 border-t border-gray-700">
+                    <Button
+                        color="primary"
+                        variant="solid"
+                        isLoading={saving}
+                        onPress={handleSave}
+                    >
+                        保存
+                    </Button>
+                    <p className="text-xs text-gray-500">点击后将保存API密钥到服务端</p>
+                </div>
+            )}
         </>
     )
 });

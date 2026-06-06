@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 '''
 @File    :   common.py
-@Author  :   一力辉 
+@Author  :   一力辉
 '''
 
 from fastapi import APIRouter, WebSocket

@@ -1,3 +1,4 @@
+from typing import Dict
 # -*- coding: utf-8 -*-
 '''
 @File    :   agentApi.py
@@ -6,6 +7,7 @@
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel
 from digitalHuman.utils import config
 from digitalHuman.agent import AgentPool
 from digitalHuman.server.reponse import Response, streamInteralError
@@ -76,7 +78,7 @@ async def api_create_agent_conversation(engine: str, item: ConversationInput):
 
 # ========================= 执行agent引擎 ===========================
 @router.post("/engine", summary="AI Agent Inference")
-async def api_agent_infer(items: AgentEngineInput, header: HeaderInfo):
+async def api_agent_infer(header: HeaderInfo, items: AgentEngineInput):
     if items.engine.lower() == "default":
         items.engine = config.SERVER.AGENTS.DEFAULT
     response = Response()
@@ -86,3 +88,20 @@ async def api_agent_infer(items: AgentEngineInput, header: HeaderInfo):
     except Exception as e:
         response.error(str(e))
         return StreamingResponse(streamInteralError("Interal Error"), media_type="text/event-stream")
+
+# ========================= 配置保存 ===========================
+
+class ConfigSaveRequest(BaseModel):
+    api_key: str = ""
+
+@router.post("/config/save", summary="保存Agent配置")
+async def api_save_config(req: ConfigSaveRequest):
+    """保存 DeepSeek API Key 到服务端"""
+    result = save_agent_config(req.api_key)
+    return JSONResponse(content=result, status_code=200)
+
+@router.get("/config/load", summary="加载已保存的Agent配置")
+def api_load_config():
+    """加载已保存的 DeepSeek 配置"""
+    result = load_agent_config()
+    return JSONResponse(content=result, status_code=200)

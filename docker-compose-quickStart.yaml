@@ -19,7 +19,7 @@ services:
     #   - "3000:3000"
     volumes:
       - ./web/.env:/workspace/.env
-  # awesome digital human server
+  # 景小游 ScenicGuide AI server
   adh-api:
     image: "registry.cn-hangzhou.aliyuncs.com/awesome-digital-human/adh-api:main-latest"
     restart: always

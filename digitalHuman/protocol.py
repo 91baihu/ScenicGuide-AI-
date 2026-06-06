@@ -190,7 +190,7 @@ def _format_action(action_name: str) -> bytes:
         )
     return action_name.ljust(ACTION_HEADER_SIZE).encode("utf-8")
 
-def struct_message(action: str, message: str | bytes) -> bytes:
+def struct_message(action: str, message: Union[str, bytes]) -> bytes:
     """构造发送消息"""
     if isinstance(message, str):
         message = message.encode("utf-8")
@@ -240,7 +240,7 @@ class WebSocketHandler():
         # logger.debug(f"WebSocket disconnected: {ws.client.host}")
 
     @staticmethod
-    async def send_message(ws: WebSocket, action: str, message: str | bytes = b'') -> None:
+    async def send_message(ws: WebSocket, action: str, message: Union[str, bytes] = b'') -> None:
         """发送WebSocket消息"""
         data = struct_message(action, message)
         await ws.send_bytes(data)

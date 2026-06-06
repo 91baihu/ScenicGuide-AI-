@@ -1,0 +1,19 @@
+NAME: "ScenicGuide"
+VERSION: "v0.0.1"
+DESC: "景小游景区导游智能体 - 基于DeepSeek大模型的AI数字人导游"
+META: {
+  official: "https://platform.deepseek.com/",
+  configuration: "https://platform.deepseek.com/api_keys",
+  tips: "前往DeepSeek官网获取API Key后填入即可使用。",
+  fee: "free"
+}
+PARAMETERS: [
+  {
+    name: "api_key",
+    description: "DeepSeek API密钥",
+    type: "string",
+    required: false,
+    choices: [],
+    default: "sk-efc28db22ea548a7ad66b8709073a46f"
+  }
+]

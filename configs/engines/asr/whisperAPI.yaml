@@ -1,0 +1,43 @@
+NAME: "Whisper"
+VERSION: "v0.0.1"
+DESC: "本地Whisper语音识别 - 自动下载模型，无需API密钥"
+META: {
+  official: "https://github.com/SYSTRAN/faster-whisper",
+  configuration: "pip install faster-whisper",
+  tips: "首次使用自动下载模型。base模型145MB，中文识别效果好。CPU即可运行。",
+  fee: "free"
+}
+PARAMETERS: [
+  {
+    name: "model_size",
+    description: "Whisper模型大小。tiny最快, large-v3最准。推荐base平衡速度和精度",
+    type: "string",
+    required: false,
+    choices: ["tiny", "base", "small", "medium", "large-v3"],
+    default: "base"
+  },
+  {
+    name: "device",
+    description: "运行设备",
+    type: "string",
+    required: false,
+    choices: ["cpu", "cuda"],
+    default: "cpu"
+  },
+  {
+    name: "compute_type",
+    description: "计算精度。int8适用于CPU，float16适用于GPU",
+    type: "string",
+    required: false,
+    choices: ["int8", "int8_float16", "float16"],
+    default: "int8"
+  },
+  {
+    name: "language",
+    description: "识别语言",
+    type: "string",
+    required: false,
+    choices: ["zh", "en", "auto"],
+    default: "zh"
+  }
+]

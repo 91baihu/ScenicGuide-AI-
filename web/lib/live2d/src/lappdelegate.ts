@@ -49,6 +49,7 @@ export class LAppDelegate {
    * Resize canvas and re-initialize view.
    */
   public onResize(): void {
+    if (this._subdelegates == null) return;
     for (let i = 0; i < this._subdelegates.getSize(); i++) {
       this._subdelegates.at(i).onResize();
     }
@@ -65,9 +66,14 @@ export class LAppDelegate {
         return;
       }
 
+      // subdelegates が解放済みなら停止
+      if (this._subdelegates == null) {
+        return;
+      }
+
       // 時間更新
       LAppPal.updateTime();
-      
+
       for (let i = 0; i < this._subdelegates.getSize(); i++) {
         this._subdelegates.at(i).update();
       }

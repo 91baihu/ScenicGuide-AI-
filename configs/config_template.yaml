@@ -1,5 +1,5 @@
 COMMON:
-  NAME: "Awesome-Digital-Human"
+  NAME: "景小游 ScenicGuide AI"
   VERSION: "v3.0.0"
   LOG_LEVEL: "DEBUG"
 SERVER:
@@ -7,15 +7,15 @@ SERVER:
   PORT: 8880
   WORKSPACE_PATH: "./outputs"
   ENGINES:
-    ASR: 
-      SUPPORT_LIST: [ "difyAPI.yaml", "cozeAPI.yaml", "tencentAPI.yaml", "funasrStreamingAPI.yaml"]
-      DEFAULT: "difyAPI.yaml"
-    TTS: 
-      SUPPORT_LIST: [ "edgeAPI.yaml", "tencentAPI.yaml", "difyAPI.yaml", "cozeAPI.yaml" ]
+    ASR:
+      SUPPORT_LIST: ["whisperAPI.yaml"]
+      DEFAULT: "whisperAPI.yaml"
+    TTS:
+      SUPPORT_LIST: ["edgeAPI.yaml"]
       DEFAULT: "edgeAPI.yaml"
     LLM:
-      SUPPORT_LIST: []
-      DEFAULT: ""
+      SUPPORT_LIST: ["deepseekAPI.yaml"]
+      DEFAULT: "deepseekAPI.yaml"
   AGENTS:
-    SUPPORT_LIST: [ "repeaterAgent.yaml", "openaiAPI.yaml", "difyAgent.yaml", "fastgptAgent.yaml", "cozeAgent.yaml" ]
-    DEFAULT: "repeaterAgent.yaml"
+    SUPPORT_LIST: [ "scenicGuideAgent.yaml" ]
+    DEFAULT: "scenicGuideAgent.yaml"

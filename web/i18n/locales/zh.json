@@ -1,7 +1,7 @@
 {
   "Metadata": {
-    "title": "沐光而行",
-    "description": "沐光而行"
+    "title": "景小游 ScenicGuide AI",
+    "description": "景小游，让每一处风景都会说话 — Live2D × 大模型，AI驱动的景区数字导游"
   },
   "Common": {
     "close": "关闭",
@@ -75,7 +75,7 @@
   "Products": {
     "sentio": {
       "enTitle": "Sentio",
-      "zhTitle": "遥以心照",
+      "zhTitle": "景小游",
       "create": {
         "title": "创建",
         "name": "应用名字",
@@ -121,6 +121,9 @@
         },
         "agent": {
           "title": "AI智能体"
+        },
+        "background": {
+          "title": "页面背景"
         }
       },
       "gallery": {

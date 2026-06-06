@@ -1,93 +1,368 @@
-# AWESOME-DIGITAL-HUMAN
-**打造有温度的数字人**  
-**给数字人注入灵魂**  
----  
-🎉🎉🎉 社区官网公测版本正式发布：https://www.light4ai.com  
-🎉🎉🎉 社区智能客服（应用本项目）：https://www.light4ai.com/sentio/cc3bdfaf-2006-4f5d-90f5-81b9ec07fefd  
-[B站视频-社区官网介绍](https://www.bilibili.com/video/BV1YN72z7EBz)  
-官网在开源版本基础上额外支持(详情见[操作指南](https://light4ai.feishu.cn/docx/XmGFd5QJwoBdDox8M7zcAcRJnje)):  
-* 个人应用管理  
-* 内置服务接入  
-* 应用分享(链接分享、网页嵌入分享)
-###### *社区业余时间发电，你的star是我们最大的动力，感谢！*
----  
+# 🏆 景小游 (JingXiaoYou) — ScenicGuide AI
 
-## 演示
-https://github.com/user-attachments/assets/6596fdb6-d9a1-4936-8c3d-312c683690b6
+> **「景小游，让每一处风景都会说话」**
 
-## 主要特性
-* 支持 Docker 快速部署
-* 超轻量级，配置要求低于2核2G
-* 支持 Dify/FastGPT/Coze 等编排框架服务接入
-* 支持 ASR、LLM、TTS、Agent 模块化扩展
-* 支持 Live2d 人物模型扩展和控制方式
-* 支持PC端和移动端web访问
-* 支持沉浸式智能对话  
-PC端页面预览：  
-![](./assets/pc_web.png)  
-移动端页面预览：  
-![](./assets/phone_web.png)
+> *Live2D × DeepSeek 大模型，AI驱动的景区数字导游系统*
 
-## 设计架构
-大模型的厂商众多、各种工具繁多、要打造自己的数字人需要一定的代码能力和时间投入。  
-可通过Coding扩展模块，让一切变得高度定制化。  
-可通过Agent编排框架，让一切变得更加简单。  
-![](./assets/arch.png)
+Fork 自 [awesome-digital-human-live2d](https://github.com/wan-h/awesome-digital-human-live2d)，精简改造为纯在线景区导游应用。
 
-## 模式支持
-> **交互模式**  
-* 对话模式：专注于数字人文字交互  
-* 沉浸模式：专注与数字人之间拟人方式的直接交互  
-> **Agent模式**
-* ReapterAgent（测试使用）：重复用户输入的语句  
-* DifyAgent：接入Dify的服务  
-* FastgptAgent：接入fastgpt的服务  
-* CozeAgent：接入coze的服务
-* OpenaiAgent：接入适配openai接口的服务  
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.9+-green.svg)](https://www.python.org/)
+[![Node](https://img.shields.io/badge/node-18+-green.svg)](https://nodejs.org/)
 
-## 部署&开发
-[部署说明](./docs/deploy_instrction.md)  
-[开发说明](./docs/developer_instrction.md)  
-[v2.0.0 常见问题](./docs/Q&A.md)  
+---
 
-[v2.0.0 B站视频教程-部署](https://www.bilibili.com/video/BV1szePeaEak/)  
-[v2.0.0 B站视频教程-All-in-Dify部署](https://www.bilibili.com/video/BV1kZWvesE25/)
+## 项目定位
 
-## Love & Share
-**知乎板块**  
-[数字人-定义数字世界中的你](https://zhuanlan.zhihu.com/p/676746017)  
-[RAG架构浅析](https://zhuanlan.zhihu.com/p/703262854)  
-[dify源码解析-RAG](https://zhuanlan.zhihu.com/p/704341817)  
-[RAG-索引之PDF文档解析](https://zhuanlan.zhihu.com/p/707271297)  
-[Dify打造专属数字人灵魂](https://zhuanlan.zhihu.com/p/714961925)  
-[数字人的All in Dify](https://zhuanlan.zhihu.com/p/716359038)  
-[数字人的All in Coze](https://zhuanlan.zhihu.com/p/1928506957968413871)
-  
-**微信公众号板块**  
-[数字人-定义数字世界中的你](https://mp.weixin.qq.com/s/SQvFysHO8daN0HMA0AaJZw)  
-[RAG架构浅析](https://mp.weixin.qq.com/s/4iWrJonD8_kjxw4ILibzSw)  
-[dify源码解析-RAG](https://mp.weixin.qq.com/s/muCTFTWLY8j5UtxwCaW93A)  
-[RAG-索引之PDF文档解析](https://mp.weixin.qq.com/s/innbTL6aeOsl9vyJSN6yBw)  
-[Dify打造专属数字人灵魂](https://mp.weixin.qq.com/s/3B4YgYjDY42DNTgE76XOtw)  
-[数字人的All in Dify](https://mp.weixin.qq.com/s/Uf17jWpjVzAfzX42TP09gw)  
-[数字人的All in Coze](https://mp.weixin.qq.com/s/DbFUmmxBmlPgMOQ16tRDfw)
+| 项目 | 说明 |
+|------|------|
+| **品牌名** | 景小游 (JingXiaoYou) |
+| **系统名** | ScenicGuide AI — Digital Human Tour Guide System |
+| **主口号** | 景小游，让每一处风景都会说话 |
+| **引擎架构** | DeepSeek (LLM) + Whisper (ASR) + Edge TTS (TTS) |
+| **开箱即用** | 内置 API Key，零配置启动 |
 
-**Dify 官方板块**  
-[Dify公众号文章：使用 Dify 打造数字人灵魂](https://mp.weixin.qq.com/s?__biz=Mzg5MDkyOTY3NA==&mid=2247486070&idx=3&sn=0911ba8723278a83c1554afd2de861ab&chksm=cefc58effe2456e39a9f0f0afac4ec5447bb1aafff42a68d05b2a3f523baae299b93d7ae6ff9&mpshare=1&scene=1&srcid=1021NXKMC2W697dCXEwqsCkN&sharer_shareinfo=93041ce9bdefcde0aa121d27a3f3f6dd&sharer_shareinfo_first=8c8f03435bc9af5236a4505b831d1388&exportkey=n_ChQIAhIQQaNAHzm7bGdYinsq2L2zbRKfAgIE97dBBAEAAAAAANTKKNX7j3cAAAAOpnltbLcz9gKNyK89dVj0%2F3Ojxo5%2FA9C00dmnAyJraAwSYIfMr4csl8xZvE%2FSwCi3nKbPJZ4mnLdQdVm2EQP2SNJQIMUqV1PGB%2BGpSSdjOs6L7ejtFS9GCpkr6LMmAKVW904Tu4tGhZwjaU14QjLRGXZ7rQEKMOQjdQTyDf%2BluwFEDAXlLMozezq6ypTwXIu0HoLjs4Q6x4gtHS%2BpH6vhOfGgR7LtVbZcXAFFWokyvREiMuHayOSrjtpDD9CQK5KYELY7Ejd%2B48JRj7dRJZiAGebg2KRYtB7%2BpJqgyKaNO4mCcT%2BT9KjHq4WIssWaF0Vq5G4D2el%2FhIgfuEpreoR1hUKOMkcBiAXZ&acctmode=0&pass_ticket=Tg8MLw6UPqgdcjRxs7YP26i09LNlJcKEH%2Bw9YwPdaE4OzNwhW7RbDzgVM3X5rkY1&wx_header=0#rd)
+---
 
-**产研板块**  
-[数字人调研问卷](https://ec5cjmeodk.feishu.cn/share/base/dashboard/shrcnu1DNMUCTU18f5tF2q9qoQh)（感谢 [@plumixius](https://github.com/plumixius) 同学）
 
-## Thanks
-### 开源项目
-* [Dify](https://github.com/langgenius/dify)  
-* [Live2D](https://github.com/Live2D)  
-* [FunASR](https://github.com/modelscope/FunASR)
-* 源码中涉及到的所有库作者
+---
 
-## 社区联系
-**扫码请备注 ADH**   
-**😘非常感谢您的捐赠，您的捐赠将用于沐光而行开源社区运营，我们会越做越好滴！灰常感谢！！！**   
-| 商务合作 | 兴趣小组 | 社区捐赠 |
-| --- | --- | --- |
-| ![](assets/wechat_2.png) | ![](assets/wechat_1.png) | ![](assets/donate.png) |
+## 项目架构
+
+```
+scenic-guide-digital-human/
+│
+├── main.py                          # 后端入口，启动 FastAPI 服务
+├── requirements.txt                 # Python 依赖
+├── docker-compose.yaml              # Docker 生产部署
+├── docker-compose-quickStart.yaml   # Docker 快速体验
+│
+├── configs/                         # ===== 配置文件 =====
+│   ├── config.yaml                  # 主配置（引擎列表、默认引擎、端口）
+│   ├── config_template.yaml         # 配置模板
+│   ├── user_config.json             # 用户保存的 API Key
+│   ├── agents/
+│   │   └── scenicGuideAgent.yaml    # 景小游导游智能体
+│   └── engines/
+│       ├── asr/
+│       │   └── whisperAPI.yaml      # 本地 Whisper 语音识别
+│       ├── llm/
+│       │   └── deepseekAPI.yaml     # DeepSeek 大模型
+│       └── tts/
+│           └── edgeAPI.yaml         # Edge TTS 语音合成
+│
+├── digitalHuman/                    # ===== 后端核心代码 =====
+│   ├── agent/                       # 智能体层
+│   │   ├── agentBase.py             # 智能体基类
+│   │   ├── agentPool.py             # 智能体池（单例）
+│   │   ├── builder.py               # Agent 注册器
+│   │   ├── scenic_guide_agent.py    # ★ 景小游导游智能体
+│   │   └── core/
+│   │       └── agentFactory.py      # 智能体工厂
+│   │
+│   ├── engine/                      # 引擎层
+│   │   ├── engineBase.py            # 引擎基类
+│   │   ├── enginePool.py            # 引擎池（单例）
+│   │   ├── builder.py               # 引擎注册器
+│   │   ├── asr/
+│   │   │   ├── whisperASR.py        # Whisper 语音识别
+│   │   │   └── asrFactory.py        # ASR 工厂
+│   │   ├── llm/
+│   │   │   ├── deepseek_llm.py      # DeepSeek LLM
+│   │   │   └── llmFactory.py        # LLM 工厂
+│   │   └── tts/
+│   │       ├── edgeTTS.py           # Edge TTS
+│   │       └── ttsFactory.py        # TTS 工厂
+│   │
+│   ├── server/                      # FastAPI Web 服务层
+│   │   ├── router.py                # 路由 + 启动初始化
+│   │   ├── models.py                # Pydantic 模型
+│   │   ├── header.py                # 请求头处理器
+│   │   └── api/                     # API 路由
+│   │       ├── agent/               # Agent API（流式对话）
+│   │       ├── asr/                 # ASR API（语音转文字）
+│   │       ├── tts/                 # TTS API（文字转语音）
+│   │       ├── llm/                 # LLM API
+│   │       └── common/              # 心跳检测
+│   │
+│   ├── core/                        # 核心基础类
+│   │   ├── runner.py                # BaseRunner 抽象基类
+│   │   └── openai.py                # OpenAI 协议 LLM 调用封装
+│   │
+│   └── utils/                       # 工具函数
+│       ├── configParser.py          # 配置加载器
+│       ├── env.py                   # 路径常量
+│       ├── logger.py                # 日志工具
+│       ├── registry.py              # 注册器模式
+│       └── audio.py                 # 音频格式转换
+│
+├── web/                             # ===== 前端 Next.js 应用 =====
+│   ├── app/
+│   │   ├── layout.tsx               # 根布局
+│   │   └── (products)/sentio/       # 主应用
+│   │       ├── app.tsx              # 应用入口
+│   │       ├── settings.tsx         # 设置弹窗（基础/背景/ASR/TTS/Agent）
+│   │       ├── gallery.tsx          # 画廊（角色/背景/图片素材）
+│   │       ├── hooks/               # 自定义 Hooks
+│   │       │   ├── chat.ts          # 对话逻辑（Agent→TTS→Live2D）
+│   │       │   ├── live2d.ts        # Live2D 角色切换
+│   │       │   └── appConfig.ts     # 应用配置管理
+│   │       └── components/
+│   │           ├── header.tsx       # 顶栏
+│   │           ├── live2d.tsx       # Live2D 画布 + 背景渲染
+│   │           ├── chatbot/         # 聊天模块
+│   │           │   ├── index.tsx    # 聊天容器
+│   │           │   ├── record.tsx   # 聊天记录展示
+│   │           │   └── input.tsx    # 输入框（语音/文字）
+│   │           └── settings/        # 设置子组件
+│   │               ├── basic.tsx    # 基础设置
+│   │               ├── background.tsx # 页面背景设置
+│   │               ├── engine.tsx   # 引擎选择+参数配置
+│   │               └── params.tsx   # 动态参数表单
+│   ├── lib/                         # 前端工具库
+│   │   ├── api/server.ts            # REST API 封装
+│   │   ├── api/websocket.ts         # WebSocket 客户端（流式ASR）
+│   │   ├── live2d/                  # Live2D Cubism SDK
+│   │   ├── store/sentio.ts          # Zustand 状态管理
+│   │   ├── constants.ts             # 常量（含景区主题背景预设）
+│   │   ├── protocol.ts              # 前端协议定义
+│   │   └── utils/                   # 音频/语音工具
+│   ├── i18n/locales/                # 国际化（中/英）
+│   └── public/sentio/               # 静态资源（角色/背景/VAD）
+│
+├── docker/                          # Docker 配置
+│   ├── adhServer.Dockerfile         # 后端镜像
+│   ├── adhWeb.Dockerfile            # 前端镜像
+│   └── nginx/                       # Nginx 配置
+└── assets/                          # 项目截图
+```
+
+---
+
+## 快速启动
+
+### 环境要求
+
+| 依赖 | 版本 | 说明 |
+|------|------|------|
+| Python | 3.9+ | 后端运行 |
+| Node.js | 18+ | 前端运行 |
+| ffmpeg | 可选 | EdgeTTS 语音合成需要 |
+| Chrome/Edge | 最新 | 浏览器语音识别需要 |
+
+### 1. 安装依赖
+
+```bash
+# Python 后端
+pip install -r requirements.txt
+
+# 前端
+cd web
+npm install && cd ..
+```
+
+### 2. 配置文件
+
+```bash
+cp configs/config_template.yaml configs/config.yaml
+```
+
+默认配置已内置 DeepSeek API Key，**无需额外配置即可使用**。如需更换密钥，启动后在设置页修改。
+
+### 3. 启动服务
+
+```bash
+# 终端1 — 后端（端口 8880）
+python main.py
+
+# 终端2 — 前端（端口 3000）
+cd web
+npm run dev
+```
+
+### 4. 访问
+
+| 页面 | 地址 |
+|------|------|
+| 主页面 | `http://localhost:3000` |
+| 后端 API 文档 | `http://localhost:8880/docs` |
+
+---
+
+## 引擎体系
+
+### 默认引擎（开箱即用）
+
+| 类型 | 引擎 | 说明 |
+|------|------|------|
+| **LLM** | DeepSeek | 云端 API，配置文件已预填 Key |
+| **ASR** | Whisper (本地) | 首次自动下载模型 (~145MB)，CPU即可运行 |
+| **ASR** | 浏览器内置 | Chrome/Edge 自带，点击麦克风即用 |
+| **TTS** | Edge TTS | 微软免费 TTS，无需 API Key |
+| **Agent** | ScenicGuide | 景小游导游智能体 |
+
+### 引擎切换
+
+所有引擎均支持通过前端设置页切换，无需修改配置文件。
+
+---
+
+## 核心功能
+
+### 1. 对话模式
+
+| 模式 | 说明 | 激活方式 |
+|------|------|----------|
+| **对话模式** | 文字+语音输入，聊天框交互 | 默认 |
+| **沉浸模式** | VAD语音检测自动对话，Live2D全屏 | 顶栏开关切换 |
+
+### 2. ScenicGuideAgent 工作流程
+
+```
+用户输入 → DeepSeek 大模型流式生成 → Edge TTS 逐句合成语音 → Live2D 播放
+```
+
+- 系统预设导游角色 Prompt（专业又亲切的景区导游）
+- 支持 5 轮对话上下文记忆
+- 流式输出，边生成边播放
+
+### 3. 页面背景设置
+
+设置面板 → 页面背景 Tab，提供 6 款景区主题预设：
+- **实景类**：山水晨曦、园林雅韵、古建风韵（渐变模拟）
+- **纯色类**：古风青、山水绿、雅致米白
+- **自定义上传**：支持上传本地图片作为背景
+
+点击即预览，选择自动保存，刷新不丢失。
+
+### 4. Live2D 数字人
+
+- 支持 Haru、Kei、Chitose 等 12 款免费 Live2D 角色
+- 画廊可切换角色，支持自定义模型导入
+- 唇形同步：TTS 音频驱动口型动画
+
+---
+
+## API 接口
+
+### Agent API (`/adh/agent/v0`)
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/engine` | 获取 Agent 引擎列表 |
+| GET | `/engine/default` | 获取默认引擎 |
+| GET | `/engine/{name}` | 获取引擎参数配置 |
+| POST | `/engine` | **流式对话**（SSE，核心接口） |
+| POST | `/config/save` | 保存 API Key 到服务端 |
+| GET | `/config/load` | 加载已保存的配置 |
+
+### ASR API (`/adh/asr/v0`)
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | `/engine` | 语音转文字 |
+| POST | `/engine/file` | 语音文件转文字 |
+| WS | `/engine/stream` | 流式语音识别 |
+
+### TTS API (`/adh/tts/v0`)
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/engine` | 获取 TTS 引擎列表 |
+| POST | `/engine` | 文字转语音 |
+
+---
+
+## Docker 部署
+
+详见 [DEPLOY.md](./DEPLOY.md)
+
+```bash
+docker-compose up -d
+# 访问 http://localhost:8880
+```
+
+---
+
+## 常见问题
+
+**Q: 启动时提示 ffmpeg 缺失？**
+
+EdgeTTS 依赖 ffmpeg 进行音频处理。安装方法：
+- Windows: `winget install ffmpeg` 或从 [ffmpeg.org](https://ffmpeg.org) 下载
+- Mac: `brew install ffmpeg`
+- Linux: `apt install ffmpeg`
+
+**Q: 语音识别不能用？**
+
+- 使用 Chrome 或 Edge 浏览器
+- 允许浏览器麦克风权限
+- 或切换至 Whisper 引擎（首次需下载模型约 145MB）
+
+**Q: 如何更换 API Key？**
+
+打开设置 → AI智能体 Tab → 输入新密钥 → 点击保存。密钥仅存储在服务端。
+
+**Q: 启动时报 `can't open file 'E:\妗岄潰\main.py'` 或提示找不到 main.py？**
+
+这是因为终端当前所在目录不是项目根目录。错误信息中如果出现乱码（如 `妗岄潰`），说明路径中包含中文字符（如 `桌面`），终端编码不完全兼容非 ASCII 字符，但不影响实际使用。
+
+**解决方法：**
+
+先 `cd` 切换到项目根目录再运行：
+
+```bash
+cd "项目所在路径"
+python main.py
+```
+
+> **怎么找到正确路径？** 在文件管理器中打开项目文件夹，点击地址栏复制完整路径，然后在终端中执行 `cd "粘贴的路径"`。
+
+**常见误区和排查：**
+
+```bash
+# ❌ 错误：在用户目录下直接运行
+PS C:\Users\xxx> python main.py
+# → can't open file 'C:\Users\xxx\main.py': No such file or directory
+
+# ❌ 错误：路径中有中文，但引号未闭合或拼写不对
+PS E:\> python "E:\桌面\main.py"
+# → 实际上 main.py 在子文件夹中，不在桌面根目录
+
+# ✅ 正确：先 cd 到项目目录
+PS E:\> cd "E:\桌面\景小游 (JingXiaoYou) — ScenicGuide AI"
+PS E:\...> python main.py
+```
+
+**通用判断方法：** 如果你在执行任何 `python xxx.py` 时遇到 `No such file or directory` 错误：
+
+1. 先执行 `pwd`（Mac/Linux）或 `echo %cd%`（Windows CMD）或 `Get-Location`（PowerShell）查看当前目录
+2. 再执行 `ls`（Mac/Linux）或 `dir`（Windows）确认目标脚本是否在当前目录中
+3. 如果不在，用 `cd` 切换到正确目录后再运行
+
+**Q: 端口被占用？**
+
+```bash
+# Windows
+netstat -ano | findstr :8880
+taskkill /F /PID <PID>
+
+# Mac/Linux
+lsof -i :8880
+kill -9 <PID>
+```
+
+---
+
+## 致谢
+
+Fork 自 [awesome-digital-human-live2d](https://github.com/wan-h/awesome-digital-human-live2d)，感谢原作者 **一力辉** 的开源贡献。
+
+### 依赖的开源项目
+- [Live2D Cubism SDK](https://www.live2d.com/)
+- [DeepSeek](https://platform.deepseek.com/)
+- [Faster Whisper](https://github.com/SYSTRAN/faster-whisper)
+- [Edge TTS](https://github.com/rany2/edge-tts)
+- [FastAPI](https://fastapi.tiangolo.com/)
+- [Next.js](https://nextjs.org/)
+- [HeroUI](https://www.heroui.com/)

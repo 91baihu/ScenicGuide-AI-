@@ -4,10 +4,10 @@ export const DROPDOWN_DELAY = 500;
 export const PUBLIC_SRC_PATH = "/"
 // 关于
 export const ABOUT_US = `
-每天我们都在探索AI如何改变世界，然而这个世界真正的不同是我们每个人看待世界的内心不同。在这样一个科技爆炸的时代里，似乎给AI提供各种提示词的人类才更像是活在提示词下的机器，但每一个你作为生命独一无二的个体，需要的从来都不是AI在统计学下计算的概率结果，而是对这个世界每一次探索的体验。我们想AI不是为了取代工作，不是为了危言耸听，更不是为了制造焦虑，或许AI也能在这感性的世界里让人们更加热爱这个世界？
-我们将聚焦于AI如何在一个快节奏的时代放大人们对世界每一次探索的体验。当你想要看一朵花时，AI也可以在生成之后告诉你今天阳光正好，温度适宜，门外公园的一朵小野花正在微风中摇曳盛开。(于是你推开门走向了世界)
-AI是爱的中文拼音，AI不是你需要的全部，对这个世界的热爱才是你需要的全部。
-愿你沐光而行。
+景小游 — ScenicGuide AI，让每一处风景都会说话。
+Live2D × 大模型，AI驱动的景区数字导游系统。
+取名"景小游"，是希望它像一个真正的小导游一样，陪伴每一位游客。
+愿你沐光而行，探索世界每一处风景。
 `;
 // 语言选项
 export const LANUSAGE_ZH = "中文"
@@ -18,7 +18,7 @@ export const BUSINESS_COOPERATION_URL = "https://light4ai.feishu.cn/share/base/f
 export const JOIN_US_URL = "https://light4ai.feishu.cn/share/base/form/shrcn5zSQvM4c8kjK69LXvtdgqh"
 export const FEEDBACK_URL = "https://light4ai.feishu.cn/share/base/form/shrcnL4pzrdKlED6oB94nT9Yiyg"
 // sentio
-export const SENTIO_GUIDE_URL = "https://light4ai.feishu.cn/docx/XmGFd5QJwoBdDox8M7zcAcRJnje"
+export const SENTIO_GUIDE_URL = "https://github.com/wan-h/awesome-digital-human-live2d"
 export const SENTIO_GITHUB_URL = "https://github.com/wan-h/awesome-digital-human-live2d"
 export const SENTIO_BACKGROUND_PATH = "sentio/backgrounds/"
 export const SENTIO_BACKGROUND_STATIC_PATH = "sentio/backgrounds/static"
@@ -43,3 +43,23 @@ export const SENTIO_VOICE_TEST_ZH: string[] = ["今天最浪漫的事就是遇�
 export const SENTIO_VOICE_TEST_EN: string[] = ["Someone said you were looking for me?"]
 export const SENTIO_CHATMODE_DEFULT = PROTOCOL.CHAT_MODE.DIALOGUE
 export const SENTIO_THENE_DEFAULT = PROTOCOL.APP_TYPE.FREEDOM
+
+// 景区主题背景预设
+export interface ScenicBackgroundPreset {
+    id: string;
+    name: string;
+    category: string;
+    type: "gradient" | "solid";
+    value: string;
+}
+
+export const SCENIC_BACKGROUND_PRESETS: ScenicBackgroundPreset[] = [
+    // 实景类 — 渐变模拟山水意境
+    { id: "scenic_mountain", name: "山水晨曦", category: "实景", type: "gradient", value: "linear-gradient(135deg, #1a3a2a 0%, #2d5a3f 30%, #87CEEB 70%, #f0e6d3 100%)" },
+    { id: "scenic_garden", name: "园林雅韵", category: "实景", type: "gradient", value: "linear-gradient(135deg, #2d4a3e 0%, #4a7c59 30%, #8fbc8f 60%, #f5e6c8 100%)" },
+    { id: "scenic_ancient", name: "古建风韵", category: "实景", type: "gradient", value: "linear-gradient(135deg, #3d2b1f 0%, #6b4c3b 30%, #c4956a 60%, #fdf5e6 100%)" },
+    // 纯色主题
+    { id: "solid_cyan", name: "古风青", category: "纯色", type: "solid", value: "#1a4a3c" },
+    { id: "solid_green", name: "山水绿", category: "纯色", type: "solid", value: "#2d6a4f" },
+    { id: "solid_beige", name: "雅致米白", category: "纯色", type: "solid", value: "#f5efe0" },
+]

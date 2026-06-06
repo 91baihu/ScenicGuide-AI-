@@ -4,10 +4,7 @@
 @Author  :   一力辉 
 '''
 
-from .tencentASR import TencentApiAsr
-from .difyASR import DifyApiAsr
-from .cozeASR import CozeApiAsr
-from .funasrStreamingASR import FunasrStreamingAsr
+from .whisperASR import WhisperASR
 from .asrFactory import ASRFactory
 
 __all__ = ['ASRFactory']

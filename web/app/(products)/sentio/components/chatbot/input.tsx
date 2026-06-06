@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, memo } from 'react';
 import { StopCircleIcon, MicrophoneIcon, PaperAirplaneIcon } from '@heroicons/react/24/solid';
-import { useSentioAsrStore, useChatRecordStore } from '@/lib/store/sentio';
+import { useSentioAsrStore, useSentioAgentStore, useChatRecordStore } from '@/lib/store/sentio';
 import { Input, Button, Spinner, addToast, Tooltip } from '@heroui/react';
 import { CHAT_ROLE } from '@/lib/protocol';
 import { api_asr_infer_file } from '@/lib/api/server';
@@ -13,31 +13,81 @@ import Recorder from 'js-audio-recorder';
 import { useMicVAD } from "@ricky0123/vad-react"
 import { useChatWithAgent, useAudioTimer } from '../../hooks/chat';
 import { getSrcPath } from '@/lib/path';
+import { isWebSpeechSupported, createSpeechRecognition } from '@/lib/utils/webSpeech';
+import type { SpeechRecognition } from '@/lib/utils/webSpeech';
 import clsx from 'clsx';
 
 let micRecoder: Recorder | null = null;
 
 
-export const ChatInput = memo(({ 
+export const ChatInput = memo(({
     postProcess
 }: {
     postProcess?: (conversation_id: string, message_id: string, think: string, content: string) => void
-   
+
 }) => {
     const t = useTranslations('Products.sentio');
     const [message, setMessage] = useState("");
     const [startMicRecord, setStartMicRecord] = useState(false);
     const [startAsrConvert, setStartAsrConvert] = useState(false);
     const { enable: enableASR, engine: asrEngine, settings: asrSettings } = useSentioAsrStore();
+    const { settings: agentSettings } = useSentioAgentStore();
     const { chat, abort, chatting } = useChatWithAgent();
     const { startAudioTimer, stopAudioTimer } = useAudioTimer();
+    const webSpeechRef = useRef<SpeechRecognition | null>(null);
+
+    // Clean up web speech recognition on unmount
+    useEffect(() => {
+        return () => {
+            if (webSpeechRef.current) {
+                try { webSpeechRef.current.abort(); } catch (e) {}
+                webSpeechRef.current = null;
+            }
+        };
+    }, []);
+
+    /**
+     * Start voice recognition using the browser's built-in Web Speech API (free, no backend needed).
+     * Falls back to recorder-based ASR if Web Speech is not supported.
+     */
     const handleStartRecord = () => {
         abort();
+
+        // Prefer browser-based speech recognition (free, works offline-ish)
+        if (isWebSpeechSupported()) {
+            const recognition = createSpeechRecognition({
+                onStart: () => {
+                    startAudioTimer();
+                    setStartMicRecord(true);
+                },
+                onResult: (text: string, isFinal: boolean) => {
+                    setMessage(text);
+                },
+                onError: (error: string) => {
+                    addToast({
+                        title: error,
+                        variant: "flat",
+                        color: "warning"
+                    });
+                },
+                onEnd: () => {
+                    setStartMicRecord(false);
+                    webSpeechRef.current = null;
+                },
+            });
+            if (recognition) {
+                webSpeechRef.current = recognition;
+                recognition.start();
+                return;
+            }
+        }
+
+        // Fallback: recorder-based ASR (requires backend server)
         if (micRecoder == null) {
             micRecoder = new Recorder({
-                sampleBits: 16,         // 采样位数，支持 8 或 16，默认是16
-                sampleRate: 16000,      // 采样率，支持 11025、16000、22050、24000、44100、48000
-                numChannels: 1,         // 声道，支持 1 或 2， 默认是1
+                sampleBits: 16,
+                sampleRate: 16000,
+                numChannels: 1,
                 compiling: false,
             })
         }
@@ -56,13 +106,21 @@ export const ChatInput = memo(({
     }
 
     const handleStopRecord = async () => {
+        // If using Web Speech API, stop it
+        if (webSpeechRef.current) {
+            webSpeechRef.current.stop();
+            webSpeechRef.current = null;
+            setStartMicRecord(false);
+            stopAudioTimer();
+            return;
+        }
+
+        // Fallback: recorder-based ASR
         micRecoder.stop();
         setStartMicRecord(false);
         if (!stopAudioTimer()) return;
-        // 开始做语音识别
         setMessage(t('speech2text'));
         setStartAsrConvert(true);
-        // 获取mp3数据, 转mp3的计算放到web客户端, 后端拿到的是mp3数据
         const mp3Blob = convertToMp3(micRecoder);
         let asrResult = "";
         asrResult = await api_asr_infer_file(asrEngine, asrSettings, mp3Blob);
@@ -74,9 +132,6 @@ export const ChatInput = memo(({
         setStartAsrConvert(false);
     }
 
-    const onFileClick = () => {
-        // TODO: open file dialog
-    }
     const onSendClick = () => {
         if (message == "") return;
         chat(message, postProcess);

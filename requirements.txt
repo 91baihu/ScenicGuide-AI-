@@ -15,4 +15,6 @@ requests>=2.32.3
 uvicorn>=0.32.1
 # wave>=0.0.2
 yacs>=0.1.8
+# 本地Whisper语音识别 (无需API密钥)
+faster-whisper>=1.0.0
 # git+https://github.com/aliyun/alibabacloud-nls-python-sdk.git@master#egg=alibabacloud-nls-python-sdk

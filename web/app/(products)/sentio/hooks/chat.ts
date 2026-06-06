@@ -67,6 +67,11 @@ export function useChatWithAgent() {
     const { engine: ttsEngine, settings: ttsSettings } = useSentioTtsStore();
     const { sound } = useSentioBasicStore();
 
+    // 安全策略：剔除敏感字段（密钥仅存后端，前端不传输）
+    const safeAgentSettings = Object.fromEntries(
+        Object.entries(agentSettings).filter(([key]) => !key.includes('key') && !key.includes('token') && !key.includes('secret'))
+    );
+
     const { addChatRecord, updateLastRecord } = useChatRecordStore();
     const controller = useRef<AbortController | null>(null);
     const conversationId = useRef<string>("");
@@ -211,7 +216,7 @@ export function useChatWithAgent() {
             agentDone = true;
             setChatting(false);
         }
-        api_agent_stream(agentEngine, agentSettings, message, conversationId.current, controller.current.signal, agentCallback, agentErrorCallback);
+        api_agent_stream(agentEngine, safeAgentSettings, message, conversationId.current, controller.current.signal, agentCallback, agentErrorCallback);
     }
 
     const chat = (

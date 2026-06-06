@@ -12,7 +12,7 @@ services:
     build:
       context: .
       dockerfile: docker/adhWeb.Dockerfile
-    image: "adh-web:v3.0.0"
+    image: "scenic-guide-web:v3.0.0"
     restart: always
     networks:
       - shared_network
@@ -21,12 +21,12 @@ services:
     #   - "3000:3000"
     volumes:
       - ./web/.env:/workspace/.env
-  # awesome digital human server
+  # 景小游 ScenicGuide AI server
   adh-api:
     build:
       context: .
       dockerfile: docker/adhServer.Dockerfile
-    image: "adh-server:v3.0.0"
+    image: "scenic-guide-server:v3.0.0"
     restart: always
     networks:
       - shared_network

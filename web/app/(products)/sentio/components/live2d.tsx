@@ -51,23 +51,34 @@ export function Live2d() {
         }
     }, []);
 
+    const isCssBackground = (link: string) => {
+        return link.startsWith('linear-gradient') || link.startsWith('radial-gradient') || link.startsWith('#') || link.startsWith('rgb');
+    };
+
     return (
         <div className='absolute top-0 left-0 w-full h-full z-0'>
             {
-                background && (background.link.endsWith('.mp4') ? 
-                <video 
-                    className='absolute top-0 left-0 w-full h-full object-cover z-[-1]' 
-                    autoPlay 
-                    muted 
+                background && (isCssBackground(background.link) ?
+                <div
+                    className='absolute top-0 left-0 w-full h-full z-[-1]'
+                    style={{ background: background.link }}
+                />
+                : background.link.endsWith('.mp4') ?
+                <video
+                    className='absolute top-0 left-0 w-full h-full object-cover z-[-1]'
+                    autoPlay
+                    muted
                     loop
                     src={background.link}
                     style={{ pointerEvents: 'none' }}
+                    onError={(e) => console.warn('Background video load failed:', background.link)}
                 />
                 :
-                <img 
+                <img
                     src={background.link}
                     alt="Background Image"
                     className='absolute top-0 left-0 w-full h-full object-cover z-[-1]'
+                    onError={(e) => console.warn('Background image load failed:', background.link)}
                 />
                 )
             }
@@ -82,6 +93,6 @@ export function Live2d() {
                 // ref={canvasRef}
                 className='w-full h-full bg-center bg-cover'
             />
-        </div>   
+        </div>
     )
 }
