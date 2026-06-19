@@ -211,7 +211,9 @@ export class LAppDelegate {
 
   public changeCharacter(character: ResourceModel | null) {
     // _subdelegates中只有一个画布, 所以设置第一个即可
-    this._subdelegates.at(0).changeCharacter(character);
+    if (this._subdelegates && this._subdelegates.getSize() > 0) {
+      this._subdelegates.at(0).changeCharacter(character);
+    }
   }
 
   public getSubdelegate(): csmVector<LAppSubdelegate> {

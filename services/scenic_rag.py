@@ -12,7 +12,13 @@ import hashlib
 from typing import List, Dict, Optional
 from dataclasses import dataclass, field
 
-from rank_bm25 import BM25Okapi
+try:
+    from rank_bm25 import BM25Okapi
+except ImportError:
+    raise ImportError(
+        "rank_bm25 is required for RAG service. "
+        "Install it with: pip install rank_bm25"
+    )
 
 from digitalHuman.utils import logger
 
@@ -212,9 +218,16 @@ class ScenicRAGService:
             if "faq" in doc.metadata.get("source", "").lower():
                 bm25_scores[i] *= self.FAQ_WEIGHT_BOOST
 
-        # 归一化 BM25
-        max_bm25 = max(bm25_scores) if max(bm25_scores) > 0 else 1.0
-        bm25_normalized = {self._documents[i].id: s / max_bm25 for i, s in enumerate(bm25_scores)}
+        # 归一化 BM25（处理负分情况：先平移到非负，再归一化）
+        min_bm25 = min(bm25_scores)
+        if min_bm25 < 0:
+            bm25_scores = [s - min_bm25 for s in bm25_scores]
+        max_bm25 = max(bm25_scores)
+        if max_bm25 > 0:
+            bm25_normalized = {self._documents[i].id: s / max_bm25 for i, s in enumerate(bm25_scores)}
+        else:
+            # 所有分数为 0（单文档或完全不匹配），给所有文档基础分
+            bm25_normalized = {doc.id: 1.0 for doc in self._documents}
 
         # 2. 向量检索 (如果可用)
         vector_scores = {}

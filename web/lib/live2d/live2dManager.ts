@@ -22,7 +22,10 @@ export class Live2dManager {
     public changeCharacter(character: ResourceModel | null) {
       // _subdelegates中只有一个画布, 所以设置第一个即可
       this._ready = false;
-      LAppDelegate.getInstance().changeCharacter(character)
+      const delegate = LAppDelegate.getInstance();
+      if (delegate) {
+        delegate.changeCharacter(character);
+      }
     }
 
     public setLipFactor(weight: number): void {

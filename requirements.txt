@@ -2,7 +2,7 @@ edge-tts>=7.0.2
 emoji>=2.14.0
 fastapi>=0.115.5
 httpx>=0.27.2
-# numpy>=2.0.2
+numpy>=2.0.2
 openai>=1.63.0
 # psycopg>=3.2.3
 # psycopg-binary>=3.2.3
@@ -18,3 +18,5 @@ yacs>=0.1.8
 # 本地Whisper语音识别 (无需API密钥)
 faster-whisper>=1.0.0
 # git+https://github.com/aliyun/alibabacloud-nls-python-sdk.git@master#egg=alibabacloud-nls-python-sdk
+rank_bm25>=0.2.2
+slowapi>=0.1.9

@@ -4,6 +4,7 @@
 '''
 
 from .deepseek_llm import DeepSeekLLMEngine
+from .openai_llm import OpenAILLMEngine
 from .llmFactory import LLMFactory
 
 __all__ = ['LLMFactory']

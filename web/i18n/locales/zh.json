@@ -123,7 +123,23 @@
           "title": "AI智能体"
         },
         "background": {
-          "title": "页面背景"
+          "title": "页面背景",
+          "formatError": "仅支持图片格式 (JPG/PNG/WebP)",
+          "sizeError": "图片大小不能超过 5MB",
+          "uploadSuccess": "背景已上传并应用",
+          "customUpload": "自定义上传",
+          "selectImage": "选择图片",
+          "formatTip": "支持 JPG/PNG/WebP，最大 5MB",
+          "previewTip": "点击即可预览背景效果，再次点击取消选择恢复默认。背景选择自动保存。"
+        },
+        "engine": {
+          "goOfficial": "👉 前往官网",
+          "howToConfig": "👉 如何配置",
+          "configSaved": "配置已保存"
+        },
+        "params": {
+          "save": "保存",
+          "saveTip": "点击后将保存API密钥到服务端"
         }
       },
       "gallery": {
@@ -172,6 +188,23 @@
       },
       "workspace": {
         "title": "我的空间"
+      },
+      "errorBoundary": {
+        "title": "哎呀，出了点问题",
+        "description": "页面遇到了一个错误，请尝试重新加载",
+        "retry": "重试",
+        "reload": "重新加载页面"
+      },
+      "galleryEdit": {
+        "imageTab": "图片素材",
+        "importImage": "导入图片",
+        "importTip": "支持 JPG/PNG/WebP，可多选",
+        "recognize": "识别",
+        "delete": "删除",
+        "recognizeResult": "识别结果：",
+        "needApiKey": "请先在设置中配置API Key以启用图片识别功能。",
+        "recognizePrompt": "请详细描述这张图片的内容，包括场景、物体、颜色、氛围等，并结合景区导游的视角进行介绍。",
+        "recognizeFailed": "识别失败: "
       }
     },
     "transitor": {

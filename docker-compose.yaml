@@ -10,6 +10,11 @@ services:
     volumes:
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     restart: always
+    depends_on:
+      adh-api:
+        condition: service_healthy
+      adh-web:
+        condition: service_healthy
   adh-web:
     build:
       context: .
@@ -23,6 +28,12 @@ services:
     #   - "3000:3000"
     volumes:
       - ./web/.env:/workspace/.env
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
   # 景小游 ScenicGuide AI server
   adh-api:
     build:
@@ -37,6 +48,12 @@ services:
     #   - "8000:8000"
     volumes:
       - ./configs:/workspace/configs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8880/adh/common/v0/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 # network
 networks:
   shared_network:

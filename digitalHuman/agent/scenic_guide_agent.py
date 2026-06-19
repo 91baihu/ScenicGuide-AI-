@@ -13,6 +13,8 @@ from .agentBase import BaseAgent
 from digitalHuman.protocol import *
 from digitalHuman.utils import logger
 from digitalHuman.core import OpenaiLLM
+from digitalHuman.utils.database import ConversationDB
+from services.scenic_rag import get_rag_service
 
 __all__ = ["ScenicGuideAgent"]
 
@@ -36,10 +38,20 @@ class ScenicGuideAgent(BaseAgent):
         super().__init__(*args, **kwargs)
         self._conversations: Dict[str, deque] = {}
         self._llm_failures: Dict[str, int] = {}
+        self._db = ConversationDB()
+        self._rag = get_rag_service()
+        self._rag.load_documents()
 
     def _get_history(self, conversation_id: str) -> deque:
+        """获取对话历史，优先从内存读取，否则从数据库加载"""
         if conversation_id not in self._conversations:
-            self._conversations[conversation_id] = deque(maxlen=self.MAX_HISTORY * 2)
+            # 从数据库加载历史
+            db_history = self._db.get_history(conversation_id, limit=self.MAX_HISTORY * 2)
+            history = deque(maxlen=self.MAX_HISTORY * 2)
+            for msg in db_history:
+                role = ROLE_TYPE.USER if msg["role"] == "user" else ROLE_TYPE.ASSISTANT
+                history.append(RoleMessage(role=role, content=msg["content"]))
+            self._conversations[conversation_id] = history
         return self._conversations[conversation_id]
 
     async def run(
@@ -55,7 +67,7 @@ class ScenicGuideAgent(BaseAgent):
             # DeepSeek 固定配置（密钥仅存后端，不从前端获取）
             API_URL = "https://api.deepseek.com/v1"
             API_MODEL = "deepseek-v4-flash"
-            API_KEY = "sk-efc28db22ea548a7ad66b8709073a46f"
+            API_KEY = ""
 
             # 从服务端持久化配置加载（user_config.json）
             try:
@@ -66,18 +78,44 @@ class ScenicGuideAgent(BaseAgent):
             except Exception:
                 pass
 
+            # 检查 API Key 是否已配置
+            if not API_KEY:
+                error_msg = "请先在设置中配置 DeepSeek API Key 后再使用"
+                logger.warning(f"[ScenicGuide] {error_msg}")
+                yield eventStreamText(error_msg)
+                yield eventStreamDone()
+                return
+
             # 获取/创建 conversation_id
             if not conversation_id:
                 conversation_id = await self.createConversation()
                 yield eventStreamConversationId(conversation_id)
+
+            # 确保数据库中有此会话记录
+            self._db.create_conversation(conversation_id)
 
             query = input.data.strip()
             history = self._get_history(conversation_id)
 
             logger.info(f"[ScenicGuide] query={query[:60]}")
 
+            # RAG 检索景区知识库
+            rag_context = ""
+            try:
+                rag_results = self._rag.search(query, top_k=3)
+                faq_answer = self._rag.search_by_faq(query)
+                logger.info(f"[ScenicGuide] RAG: {len(rag_results)} results, FAQ={faq_answer is not None}")
+                if faq_answer:
+                    rag_context = f"\n\n以下是景区知识库的精确回答，请优先参考：\n{faq_answer}"
+                elif rag_results:
+                    context_parts = [r.content for r in rag_results]
+                    rag_context = f"\n\n以下是景区知识库的相关信息，请结合这些内容回答用户问题：\n" + "\n---\n".join(context_parts)
+            except Exception as rag_err:
+                logger.warning(f"[ScenicGuide] RAG search failed: {rag_err}")
+
             # 构建消息
-            messages = [RoleMessage(role=ROLE_TYPE.SYSTEM, content=self.SYSTEM_PROMPT)]
+            system_content = self.SYSTEM_PROMPT + rag_context
+            messages = [RoleMessage(role=ROLE_TYPE.SYSTEM, content=system_content)]
             for msg in history:
                 messages.append(msg)
             messages.append(RoleMessage(role=ROLE_TYPE.USER, content=query))
@@ -116,6 +154,9 @@ class ScenicGuideAgent(BaseAgent):
 
                 history.append(RoleMessage(role=ROLE_TYPE.USER, content=query))
                 history.append(RoleMessage(role=ROLE_TYPE.ASSISTANT, content=responses))
+                # 持久化到数据库
+                self._db.add_message(conversation_id, "user", query)
+                self._db.add_message(conversation_id, "assistant", responses)
                 yield eventStreamDone()
 
             except Exception as llm_error:
@@ -140,6 +181,9 @@ class ScenicGuideAgent(BaseAgent):
                 yield eventStreamText(error_reply)
                 history.append(RoleMessage(role=ROLE_TYPE.USER, content=query))
                 history.append(RoleMessage(role=ROLE_TYPE.ASSISTANT, content=error_reply))
+                # 持久化到数据库
+                self._db.add_message(conversation_id, "user", query)
+                self._db.add_message(conversation_id, "assistant", error_reply)
                 yield eventStreamDone()
 
         except Exception as e:

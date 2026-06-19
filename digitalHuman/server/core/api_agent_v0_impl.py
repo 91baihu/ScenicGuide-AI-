@@ -45,7 +45,7 @@ USER_CONFIG_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
 def save_agent_config(api_key: str) -> Dict:
     """保存配置到 configs/user_config.json"""
     config = {
-        "api_key": api_key or "sk-efc28db22ea548a7ad66b8709073a46f",
+        "api_key": api_key or "",
         "base_url": "https://api.deepseek.com/v1",
         "model": "deepseek-v4-flash",
     }

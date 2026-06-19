@@ -4,7 +4,7 @@ from typing import Dict
 @File    :   agentApi.py
 '''
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 from digitalHuman.utils import config
@@ -77,7 +77,14 @@ async def api_create_agent_conversation(engine: str, item: ConversationInput):
 
 # ========================= 执行agent引擎 ===========================
 @router.post("/engine", summary="AI Agent Inference")
-async def api_agent_infer(header: HeaderInfo, items: AgentEngineInput):
+async def api_agent_infer(request: Request, header: HeaderInfo, items: AgentEngineInput):
+    # Rate limiting
+    try:
+        from digitalHuman.server.router import limiter
+        if limiter:
+            await limiter.check_rate_limit(request, "20/minute")
+    except Exception:
+        pass
     if items.engine.lower() == "default":
         items.engine = config.SERVER.AGENTS.DEFAULT
     response = Response()

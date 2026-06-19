@@ -1,4 +1,5 @@
 import { memo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { EngineParamDesc, PARAM_TYPE } from '@/lib/protocol';
 import {
     Autocomplete,
@@ -43,6 +44,7 @@ export const ParamsList = memo(({
     onSave?: () => void,
 }) => {
     const [saving, setSaving] = useState(false);
+    const t = useTranslations('Products.sentio.settings');
 
     const handleSave = async () => {
         setSaving(true);
@@ -192,9 +194,9 @@ export const ParamsList = memo(({
                         isLoading={saving}
                         onPress={handleSave}
                     >
-                        保存
+                        {t('params.save')}
                     </Button>
-                    <p className="text-xs text-gray-500">点击后将保存API密钥到服务端</p>
+                    <p className="text-xs text-gray-500">{t('params.saveTip')}</p>
                 </div>
             )}
         </>

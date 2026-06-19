@@ -271,6 +271,7 @@ function CharactersTab() {
 }
 
 function CustomImagesTab() {
+    const t = useTranslations('Products.sentio.galleryEdit');
     const [images, setImages] = useState<{ name: string; dataUrl: string; analysis: string }[]>([]);
     const [analyzing, setAnalyzing] = useState<string | null>(null);
     const [analysisResult, setAnalysisResult] = useState('');
@@ -297,7 +298,7 @@ function CustomImagesTab() {
             const base64 = dataUrl.split(',')[1];
             const apiKey = agentSettings.api_key || '';
             if (!apiKey) {
-                setAnalysisResult('请先在设置中配置API Key以启用图片识别功能。');
+                setAnalysisResult(t('needApiKey'));
                 setAnalyzing(null);
                 return;
             }
@@ -306,7 +307,7 @@ function CustomImagesTab() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     image_base64: base64,
-                    question: '请详细描述这张图片的内容，包括场景、物体、颜色、氛围等，并结合景区导游的视角进行介绍。',
+                    question: t('recognizePrompt'),
                     model: agentSettings.model || 'deepseek-v4-flash',
                     base_url: agentSettings.base_url || 'https://api.deepseek.com',
                     api_key: apiKey,
@@ -323,7 +324,7 @@ function CustomImagesTab() {
             setAnalysisResult(content);
             setImages(prev => prev.map(img => img.name === imageName ? { ...img, analysis: content } : img));
         } catch (e: any) {
-            setAnalysisResult('识别失败: ' + e.message);
+            setAnalysisResult(t('recognizeFailed') + e.message);
         }
         setAnalyzing(null);
     };
@@ -338,10 +339,10 @@ function CustomImagesTab() {
                 <div className="flex flex-col gap-4 max-h-96 overflow-y-auto">
                     <div className="flex gap-2">
                         <Button color="primary" onPress={() => fileRef.current?.click()}>
-                            导入图片
+                            {t('importImage')}
                         </Button>
                         <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={handleUpload} />
-                        <p className="text-gray-400 text-sm self-center">支持 JPG/PNG/WebP，可多选</p>
+                        <p className="text-gray-400 text-sm self-center">{t('importTip')}</p>
                     </div>
 
                     {images.length > 0 && (
@@ -355,10 +356,10 @@ function CustomImagesTab() {
                                             <Button size="sm" color="secondary" variant="flat"
                                                 isDisabled={analyzing === img.name}
                                                 onPress={() => handleAnalyze(img.name, img.dataUrl)}>
-                                                {analyzing === img.name ? <Spinner size="sm" /> : '识别'}
+                                                {analyzing === img.name ? <Spinner size="sm" /> : t('recognize')}
                                             </Button>
                                             <Button size="sm" color="danger" variant="light" onPress={() => handleRemove(img.name)}>
-                                                删除
+                                                {t('delete')}
                                             </Button>
                                         </div>
                                         {img.analysis && (
@@ -372,7 +373,7 @@ function CustomImagesTab() {
 
                     {analysisResult && (
                         <div className="bg-gray-800 rounded-xl p-4">
-                            <p className="font-bold text-sm mb-1">识别结果：</p>
+                            <p className="font-bold text-sm mb-1">{t('recognizeResult')}</p>
                             <p className="text-sm text-gray-300 whitespace-pre-wrap">{analysisResult}</p>
                         </div>
                     )}
@@ -384,6 +385,7 @@ function CustomImagesTab() {
 
 function GalleryTabs() {
     const t = useTranslations('Products.sentio.gallery');
+    const tEdit = useTranslations('Products.sentio.galleryEdit');
     return (
         <Tabs aria-label="Gallery">
             <Tab key='characters' title={t('characters.title')}>
@@ -392,7 +394,7 @@ function GalleryTabs() {
             <Tab key='backgrounds' title={t('backgrounds.title')}>
                 <BackgroundsTab />
             </Tab>
-            <Tab key='images' title="图片素材">
+            <Tab key='images' title={tEdit('imageTab')}>
                 <CustomImagesTab />
             </Tab>
         </Tabs>

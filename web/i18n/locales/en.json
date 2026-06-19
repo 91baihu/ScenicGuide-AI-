@@ -122,7 +122,23 @@
           "title": "AI Agent"
         },
         "background": {
-          "title": "Background"
+          "title": "Background",
+          "formatError": "Only image formats are supported (JPG/PNG/WebP)",
+          "sizeError": "Image size cannot exceed 5MB",
+          "uploadSuccess": "Background uploaded and applied",
+          "customUpload": "Custom Upload",
+          "selectImage": "Select Image",
+          "formatTip": "Supports JPG/PNG/WebP, max 5MB",
+          "previewTip": "Click to preview background effect, click again to cancel and restore default. Background selection is auto-saved."
+        },
+        "engine": {
+          "goOfficial": "👉 Visit Official Site",
+          "howToConfig": "👉 How to Configure",
+          "configSaved": "Configuration Saved"
+        },
+        "params": {
+          "save": "Save",
+          "saveTip": "Click to save API key to server"
         }
       },
       "gallery": {
@@ -171,6 +187,23 @@
       },
       "workspace": {
         "title": "My Space"
+      },
+      "errorBoundary": {
+        "title": "Oops, something went wrong",
+        "description": "The page encountered an error. Please try reloading.",
+        "retry": "Retry",
+        "reload": "Reload Page"
+      },
+      "galleryEdit": {
+        "imageTab": "Image Assets",
+        "importImage": "Import Images",
+        "importTip": "Supports JPG/PNG/WebP, multiple selection",
+        "recognize": "Recognize",
+        "delete": "Delete",
+        "recognizeResult": "Recognition Result:",
+        "needApiKey": "Please configure the API Key in settings to enable image recognition.",
+        "recognizePrompt": "Please describe the content of this image in detail, including scenes, objects, colors, atmosphere, etc., and provide an introduction from the perspective of a scenic tour guide.",
+        "recognizeFailed": "Recognition failed: "
       }
     },
     "transitor": {

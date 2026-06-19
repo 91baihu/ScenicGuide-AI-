@@ -66,12 +66,12 @@ export function BackgroundTab() {
 
         // 校验类型
         if (!file.type.startsWith('image/')) {
-            addToast({ title: "仅支持图片格式 (JPG/PNG/WebP)", color: "danger" });
+            addToast({ title: t('formatError'), color: "danger" });
             return;
         }
         // 校验大小 (限制 5MB)
         if (file.size > 5 * 1024 * 1024) {
-            addToast({ title: "图片大小不能超过 5MB", color: "danger" });
+            addToast({ title: t('sizeError'), color: "danger" });
             return;
         }
 
@@ -81,7 +81,7 @@ export function BackgroundTab() {
             setCustomImage({ name: file.name, dataUrl });
             // 自动选中上传的图片
             applyBackground("custom_upload", file.name, dataUrl);
-            addToast({ title: "背景已上传并应用", color: "success" });
+            addToast({ title: t('uploadSuccess'), color: "success" });
         };
         reader.readAsDataURL(file);
 
@@ -112,7 +112,7 @@ export function BackgroundTab() {
                 <div className="flex flex-col gap-4">
                     {/* 上传自定义背景 */}
                     <div className="flex flex-col gap-3">
-                        <p className="text-sm font-semibold text-gray-400">自定义上传</p>
+                        <p className="text-sm font-semibold text-gray-400">{t('customUpload')}</p>
                         <div className="flex flex-row gap-3 items-center">
                             <Button
                                 color="primary"
@@ -120,7 +120,7 @@ export function BackgroundTab() {
                                 size="sm"
                                 onPress={() => fileRef.current?.click()}
                             >
-                                选择图片
+                                {t('selectImage')}
                             </Button>
                             <input
                                 ref={fileRef}
@@ -129,7 +129,7 @@ export function BackgroundTab() {
                                 className="hidden"
                                 onChange={handleUpload}
                             />
-                            <p className="text-xs text-gray-500">支持 JPG/PNG/WebP，最大 5MB</p>
+                            <p className="text-xs text-gray-500">{t('formatTip')}</p>
                         </div>
 
                         {/* 已上传的自定义图片 */}
@@ -204,7 +204,7 @@ export function BackgroundTab() {
                         </div>
                     ))}
                     <Divider />
-                    <p className="text-xs text-gray-500">点击即可预览背景效果，再次点击取消选择恢复默认。背景选择自动保存。</p>
+                    <p className="text-xs text-gray-500">{t('previewTip')}</p>
                 </div>
             </CardBody>
         </Card>

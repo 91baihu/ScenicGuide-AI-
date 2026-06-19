@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Live2d } from './components/live2d';
 import ChatBot from './components/chatbot';
 import { Header } from './components/header';
+import { ErrorBoundary } from './components/error-boundary';
 import { useAppConfig } from "./hooks/appConfig";
 import { Spinner } from "@heroui/react";
 
@@ -25,11 +26,15 @@ export default function App() {
                 <Spinner className="w-screen h-screen z-10" color="secondary" size="lg" variant="wave" />
                 :
                 <div className='flex flex-col w-full h-full'>
-                    <Header />
-                    <ChatBot />
+                    <ErrorBoundary>
+                        <Header />
+                        <ChatBot />
+                    </ErrorBoundary>
                 </div>
             }
-            <Live2d />
+            <ErrorBoundary>
+                <Live2d />
+            </ErrorBoundary>
         </div>
     );
 }

@@ -38,12 +38,13 @@ const EngineSelector = memo(({
     engineList: { [key: string]: EngineDesc },
     onEngineChange: (e: string | null) => void
 }) => {
+    const t = useTranslations('Products.sentio.settings');
     const contentRender = () => {
         return (
             <div className="flex flex-col gap-1">
                 <p className="font-bold">{engineList[engine]?.desc}</p>
-                {engineList[engine]?.meta.official && <Link href={engineList[engine].meta.official} isExternal className="text-xs hover:underline">👉 前往官网</Link>}
-                {engineList[engine]?.meta.configuration && <Link href={engineList[engine].meta.configuration} isExternal className="text-xs hover:underline">👉 如何配置</Link>}
+                {engineList[engine]?.meta.official && <Link href={engineList[engine].meta.official} isExternal className="text-xs hover:underline">{t('engine.goOfficial')}</Link>}
+                {engineList[engine]?.meta.configuration && <Link href={engineList[engine].meta.configuration} isExternal className="text-xs hover:underline">{t('engine.howToConfig')}</Link>}
                 {engineList[engine]?.meta.tips && <p className="text-xs text-yellow-500">{`Tips: ${engineList[engine].meta.tips}`}</p>}
             </div>
         )
@@ -181,7 +182,7 @@ export const EngineTab = memo(({ engineType }: { engineType: ENGINE_TYPE }) => {
 
     const handleSave = () => {
         addToast({
-            title: '配置已保存',
+            title: t('engine.configSaved'),
             color: 'success',
         });
     };

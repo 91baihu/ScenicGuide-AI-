@@ -3,7 +3,7 @@
 @File    :   asrApi.py
 '''
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from digitalHuman.protocol import TextMessage
 from digitalHuman.engine import EnginePool
@@ -62,7 +62,14 @@ def api_get_asr_param(engine: str):
 # ========================= 执行asr引擎 ===========================
 @router.post("/engine", response_model=ASREngineOutput, summary="LLM Inference")
 
-async def api_agent_infer(header: HeaderInfo, item: LLMEngineInput):
+async def api_agent_infer(request: Request, header: HeaderInfo, item: LLMEngineInput):
+    # Rate limiting
+    try:
+        from digitalHuman.server.router import limiter
+        if limiter:
+            await limiter.check_rate_limit(request, "20/minute")
+    except Exception:
+        pass
     if item.engine.lower() == "default":
         item.engine = config.SERVER.ENGINES.LLM.DEFAULT
     response = Response()
