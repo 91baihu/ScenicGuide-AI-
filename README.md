@@ -32,106 +32,74 @@ scenic-guide-digital-human/
 │
 ├── main.py                          # 后端入口，启动 FastAPI 服务
 ├── requirements.txt                 # Python 依赖
+├── pytest.ini                       # 测试配置
 ├── docker-compose.yaml              # Docker 生产部署
-├── docker-compose-quickStart.yaml   # Docker 快速体验
 │
 ├── configs/                         # ===== 配置文件 =====
 │   ├── config.yaml                  # 主配置（引擎列表、默认引擎、端口）
 │   ├── config_template.yaml         # 配置模板
 │   ├── user_config.json             # 用户保存的 API Key
+│   ├── digital_human_config.json    # 数字人配置（外观/语音/服装/性格）
 │   ├── agents/
 │   │   └── scenicGuideAgent.yaml    # 景小游导游智能体
 │   └── engines/
-│       ├── asr/
-│       │   └── whisperAPI.yaml      # 本地 Whisper 语音识别
-│       ├── llm/
-│       │   └── deepseekAPI.yaml     # DeepSeek 大模型
-│       └── tts/
-│           └── edgeAPI.yaml         # Edge TTS 语音合成
+│       ├── asr/whisperAPI.yaml      # 本地 Whisper 语音识别
+│       ├── llm/deepseekAPI.yaml     # DeepSeek 大模型
+│       └── tts/edgeAPI.yaml         # Edge TTS 语音合成
 │
 ├── digitalHuman/                    # ===== 后端核心代码 =====
 │   ├── agent/                       # 智能体层
-│   │   ├── agentBase.py             # 智能体基类
-│   │   ├── agentPool.py             # 智能体池（单例）
-│   │   ├── builder.py               # Agent 注册器
 │   │   ├── scenic_guide_agent.py    # ★ 景小游导游智能体
-│   │   └── core/
-│   │       └── agentFactory.py      # 智能体工厂
-│   │
-│   ├── engine/                      # 引擎层
-│   │   ├── engineBase.py            # 引擎基类
-│   │   ├── enginePool.py            # 引擎池（单例）
-│   │   ├── builder.py               # 引擎注册器
-│   │   ├── asr/
-│   │   │   ├── whisperASR.py        # Whisper 语音识别
-│   │   │   └── asrFactory.py        # ASR 工厂
-│   │   ├── llm/
-│   │   │   ├── deepseek_llm.py      # DeepSeek LLM
-│   │   │   └── llmFactory.py        # LLM 工厂
-│   │   └── tts/
-│   │       ├── edgeTTS.py           # Edge TTS
-│   │       └── ttsFactory.py        # TTS 工厂
-│   │
+│   │   └── ...
+│   ├── engine/                      # 引擎层（ASR/LLM/TTS）
 │   ├── server/                      # FastAPI Web 服务层
 │   │   ├── router.py                # 路由 + 启动初始化
-│   │   ├── models.py                # Pydantic 模型
-│   │   ├── header.py                # 请求头处理器
-│   │   └── api/                     # API 路由
-│   │       ├── agent/               # Agent API（流式对话）
-│   │       ├── asr/                 # ASR API（语音转文字）
-│   │       ├── tts/                 # TTS API（文字转语音）
-│   │       ├── llm/                 # LLM API
-│   │       └── common/              # 心跳检测
-│   │
-│   ├── core/                        # 核心基础类
-│   │   ├── runner.py                # BaseRunner 抽象基类
-│   │   └── openai.py                # OpenAI 协议 LLM 调用封装
-│   │
-│   └── utils/                       # 工具函数
-│       ├── configParser.py          # 配置加载器
-│       ├── env.py                   # 路径常量
-│       ├── logger.py                # 日志工具
-│       ├── registry.py              # 注册器模式
-│       └── audio.py                 # 音频格式转换
+│   │   ├── api/                     # API 路由
+│   │   │   ├── agent/               # Agent API（流式对话 + 数字人配置）
+│   │   │   ├── analytics/           # ★ Analytics API（数据分析看板）
+│   │   │   ├── rag/                 # RAG API（知识库 CRUD）
+│   │   │   ├── asr/                 # ASR API（语音转文字）
+│   │   │   ├── tts/                 # TTS API（文字转语音）
+│   │   │   ├── llm/                 # LLM API
+│   │   │   └── common/              # 心跳检测
+│   │   └── core/                    # API 业务逻辑实现
+│   └── utils/
+│       ├── database.py              # ★ SQLite 对话持久化 + 数据分析
+│       └── ...
+│
+├── services/
+│   └── scenic_rag.py                # RAG 服务（BM25 + 向量检索 + CRUD）
+│
+├── knowledge_base/                  # 景区知识库（.txt 文档）
+│   ├── 灵山胜境_景点介绍.txt
+│   ├── 灵山胜境_FAQ.txt
+│   └── 灵山胜境_游览指南.txt
+│
+├── tests/                           # 测试套件（87 个测试）
+│   ├── test_agent.py
+│   ├── test_api_health.py
+│   ├── test_analytics_api.py        # ★ Analytics API 测试
+│   ├── test_database_analytics.py   # ★ 数据库分析方法测试
+│   ├── test_rag_admin_api.py        # ★ RAG Admin API 测试
+│   ├── test_digital_human_config.py # ★ 数字人配置 API 测试
+│   ├── test_rag_service.py
+│   ├── test_rag_integration.py
+│   └── test_protocol.py
 │
 ├── web/                             # ===== 前端 Next.js 应用 =====
 │   ├── app/
-│   │   ├── layout.tsx               # 根布局
-│   │   └── (products)/sentio/       # 主应用
-│   │       ├── app.tsx              # 应用入口
-│   │       ├── settings.tsx         # 设置弹窗（基础/背景/ASR/TTS/Agent）
-│   │       ├── gallery.tsx          # 画廊（角色/背景/图片素材）
-│   │       ├── hooks/               # 自定义 Hooks
-│   │       │   ├── chat.ts          # 对话逻辑（Agent→TTS→Live2D）
-│   │       │   ├── live2d.ts        # Live2D 角色切换
-│   │       │   └── appConfig.ts     # 应用配置管理
-│   │       └── components/
-│   │           ├── header.tsx       # 顶栏
-│   │           ├── live2d.tsx       # Live2D 画布 + 背景渲染
-│   │           ├── chatbot/         # 聊天模块
-│   │           │   ├── index.tsx    # 聊天容器
-│   │           │   ├── record.tsx   # 聊天记录展示
-│   │           │   └── input.tsx    # 输入框（语音/文字）
-│   │           └── settings/        # 设置子组件
-│   │               ├── basic.tsx    # 基础设置
-│   │               ├── background.tsx # 页面背景设置
-│   │               ├── engine.tsx   # 引擎选择+参数配置
-│   │               └── params.tsx   # 动态参数表单
-│   ├── lib/                         # 前端工具库
+│   │   ├── (products)/sentio/       # 主应用（数字人对话）
+│   │   └── (admin)/admin/           # ★ 管理后台
+│   │       ├── dashboard/           # 数据看板（Victory 图表）
+│   │       ├── knowledge/           # 知识库管理（CRUD）
+│   │       └── digital-human/       # 数字人配置（外观/语音/服装）
+│   ├── lib/
 │   │   ├── api/server.ts            # REST API 封装
-│   │   ├── api/websocket.ts         # WebSocket 客户端（流式ASR）
-│   │   ├── live2d/                  # Live2D Cubism SDK
-│   │   ├── store/sentio.ts          # Zustand 状态管理
-│   │   ├── constants.ts             # 常量（含景区主题背景预设）
-│   │   ├── protocol.ts              # 前端协议定义
-│   │   └── utils/                   # 音频/语音工具
-│   ├── i18n/locales/                # 国际化（中/英）
-│   └── public/sentio/               # 静态资源（角色/背景/VAD）
+│   │   ├── store/                   # Zustand 状态管理
+│   │   └── ...
+│   └── ...
 │
 ├── docker/                          # Docker 配置
-│   ├── adhServer.Dockerfile         # 后端镜像
-│   ├── adhWeb.Dockerfile            # 前端镜像
-│   └── nginx/                       # Nginx 配置
 └── assets/                          # 项目截图
 ```
 
@@ -182,7 +150,8 @@ npm run dev
 
 | 页面 | 地址 |
 |------|------|
-| 主页面 | `http://localhost:3000` |
+| 主页面（数字人对话） | `http://localhost:3000` |
+| 管理后台 | `http://localhost:3000/admin` |
 | 后端 API 文档 | `http://localhost:8880/docs` |
 
 ---
@@ -239,6 +208,40 @@ npm run dev
 - 画廊可切换角色，支持自定义模型导入
 - 唇形同步：TTS 音频驱动口型动画
 
+### 5. 管理后台 ⭐ NEW
+
+访问 `http://localhost:3000/admin`，包含三大功能模块：
+
+#### 数据看板 (`/admin/dashboard`)
+
+| 图表 | 数据来源 | 说明 |
+|------|----------|------|
+| KPI 卡片 | SQLite | 总会话数、总消息数、平均消息/会话、今日会话 |
+| 服务量趋势 | SQLite | 近 30 天每日会话数和消息数（折线图） |
+| 游客关注点 | 关键词分析 | 门票价格、开放时间、交通路线等 10 类话题（饼图） |
+| 热门问答 | 用户消息聚类 | Top 10 高频问题（排名列表） |
+| 路线偏好 | 景点关键词 | 用户常问的景点组合路线（柱状图） |
+| 消费分析 | 关键词分析 | 餐饮、门票、交通等消费话题分布（柱状图） |
+| 满意度 | 对话模式推断 | 参与度、完成率、回访率（仪表盘） |
+| 访问高峰 | 时间分布 | 24 小时会话分布（面积图） |
+
+#### 知识库管理 (`/admin/knowledge`)
+
+- 文档列表：查看所有知识库文档及分块数
+- 文档编辑：在线编辑文档内容，保存后自动重新索引
+- 添加文档：创建新的知识库文档（.txt 格式）
+- 删除文档：删除不需要的文档
+- 搜索测试：验证知识库检索效果
+
+#### 数字人配置 (`/admin/digital-human`)
+
+| 配置项 | 说明 |
+|--------|------|
+| 外观设置 | Live2D 模型选择、缩放、唇形系数 |
+| 语音设置 | TTS 引擎、语速、音调、音量、音色 |
+| 服装风格 | 样式预设、主色/副色配置 |
+| 性格设置 | 名称、问候语、系统提示词后缀 |
+
 ---
 
 ## API 接口
@@ -250,9 +253,37 @@ npm run dev
 | GET | `/engine` | 获取 Agent 引擎列表 |
 | GET | `/engine/default` | 获取默认引擎 |
 | GET | `/engine/{name}` | 获取引擎参数配置 |
+| POST | `/engine/{name}` | 创建会话 |
 | POST | `/engine` | **流式对话**（SSE，核心接口） |
 | POST | `/config/save` | 保存 API Key 到服务端 |
 | GET | `/config/load` | 加载已保存的配置 |
+| GET | `/digital-human/config` | 加载数字人配置 |
+| PUT | `/digital-human/config` | 保存数字人配置 |
+
+### Analytics API (`/adh/analytics/v0`) ⭐ NEW
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/overview` | 数据总览 KPI |
+| GET | `/service-volume?days=30` | 服务量趋势 |
+| GET | `/tourist-concerns` | 游客关注点分布 |
+| GET | `/hot-questions?limit=10` | 热门问答 Top N |
+| GET | `/route-preferences` | 路线偏好 |
+| GET | `/consumption` | 消费分析 |
+| GET | `/satisfaction` | 满意度指标 |
+| GET | `/peak-hours` | 访问高峰时段 |
+
+### RAG API (`/adh/rag/v0`)
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/stats` | 知识库统计信息 |
+| GET | `/documents` | 列出所有文档 |
+| GET | `/documents/{filename}` | 获取文档内容 ⭐ NEW |
+| POST | `/search` | 搜索知识库 |
+| POST | `/documents` | 添加文档 |
+| PUT | `/documents/{filename}` | 更新文档内容 ⭐ NEW |
+| DELETE | `/documents/{filename}` | 删除文档 |
 
 ### ASR API (`/adh/asr/v0`)
 
@@ -267,6 +298,7 @@ npm run dev
 | 方法 | 路径 | 说明 |
 |------|------|------|
 | GET | `/engine` | 获取 TTS 引擎列表 |
+| GET | `/engine/{engine}/voice` | 获取语音列表 |
 | POST | `/engine` | 文字转语音 |
 
 ---

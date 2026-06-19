@@ -9,6 +9,8 @@ import {
     AutocompleteItem,
     Link,
     Skeleton,
+    Input,
+    Button,
     addToast
 } from "@heroui/react";
 import { Card, CardBody } from "@heroui/react";
@@ -17,6 +19,9 @@ import {
     api_get_engine_default,
     api_get_engine_config,
     api_tts_get_voice,
+    api_agent_save_config,
+    api_agent_load_config,
+    api_agent_get_providers,
 } from '@/lib/api/server';
 import { ENGINE_TYPE, EngineParamDesc, EngineDesc, IFER_TYPE, CHAT_MODE } from '@/lib/protocol';
 import {
@@ -301,7 +306,132 @@ export function TTSTab() {
 }
 
 export function AgentTab() {
+    const t = useTranslations('Products.sentio.settings');
+    const { settings, setSettings } = useSentioAgentStore();
+    const [providers, setProviders] = useState<{ name: string; base_url: string; default_model: string }[]>([]);
+    const [currentProvider, setCurrentProvider] = useState<string>('');
+    const [loadingProvider, setLoadingProvider] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [apiKey, setApiKey] = useState('');
+
+    // 加载提供商列表和已保存的配置
+    useEffect(() => {
+        const loadData = async () => {
+            try {
+                const [providersData, savedConfig] = await Promise.all([
+                    api_agent_get_providers(),
+                    api_agent_load_config(),
+                ]);
+                setProviders(providersData);
+
+                // 恢复已保存的提供商
+                const savedProvider = savedConfig.provider || 'DeepSeek';
+                setCurrentProvider(savedProvider);
+                if (savedConfig.api_key) setApiKey(savedConfig.api_key);
+            } catch (e) {
+                console.error('Failed to load providers:', e);
+            } finally {
+                setLoadingProvider(false);
+            }
+        };
+        loadData();
+    }, []);
+
+    // 切换提供商
+    const handleProviderChange = (providerName: string) => {
+        setCurrentProvider(providerName);
+        const provider = providers.find(p => p.name === providerName);
+        if (provider) {
+            setSettings({
+                ...settings,
+                base_url: provider.base_url,
+                model: provider.default_model,
+            });
+        }
+    };
+
+    // 保存配置
+    const handleSave = async () => {
+        setSaving(true);
+        const provider = providers.find(p => p.name === currentProvider);
+        const result = await api_agent_save_config(
+            apiKey,
+            currentProvider,
+            provider?.base_url || '',
+            settings.model || provider?.default_model || '',
+        );
+        if (result.status === 'ok') {
+            addToast({ title: '✅ ' + result.message, color: 'success' });
+        } else {
+            addToast({ title: '❌ ' + result.message, color: 'danger' });
+        }
+        setSaving(false);
+    };
+
+    if (loadingProvider) {
+        return (
+            <Card>
+                <CardBody className="p-4">
+                    <ParamsLoading />
+                </CardBody>
+            </Card>
+        );
+    }
+
+    const currentProviderData = providers.find(p => p.name === currentProvider);
+
     return (
-        <EngineTab engineType={ENGINE_TYPE.AGENT} />
-    )
+        <Card>
+            <CardBody className="p-4">
+                <div className="flex flex-col gap-4">
+                    {/* 提供商选择 */}
+                    <div className="flex flex-col gap-1">
+                        <p className="m-2 text-lg">{t('agent.provider')}</p>
+                        <Autocomplete
+                            className="max-w-xs"
+                            color="warning"
+                            aria-label='providerSelect'
+                            selectedKey={currentProvider}
+                            onSelectionChange={(e) => handleProviderChange(e as string)}
+                        >
+                            {providers.map((p) => (
+                                <AutocompleteItem key={p.name}>{p.name}</AutocompleteItem>
+                            ))}
+                        </Autocomplete>
+                        {currentProviderData && (
+                            <p className="text-xs text-gray-400 px-2">
+                                API: {currentProviderData.base_url}
+                            </p>
+                        )}
+                    </div>
+
+                    {/* API Key 输入 */}
+                    <div className="flex flex-col gap-1">
+                        <p className="m-2 text-lg">API Key</p>
+                        <Input
+                            className="max-w-md"
+                            label="API密钥"
+                            type="password"
+                            value={apiKey}
+                            onValueChange={setApiKey}
+                            placeholder="请输入API密钥"
+                        />
+                    </div>
+
+                    {/* 保存按钮 */}
+                    <div className="flex flex-col gap-3 mt-2 pt-4 border-t border-gray-700">
+                        <Button
+                            color="primary"
+                            variant="solid"
+                            isLoading={saving}
+                            onPress={handleSave}
+                        >
+                            {t('params.save')}
+                        </Button>
+                        <p className="text-xs text-gray-500">{t('params.saveTip')}</p>
+                    </div>
+                </div>
+            </CardBody>
+        </Card>
+    );
 }

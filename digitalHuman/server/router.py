@@ -15,6 +15,7 @@ from digitalHuman.server.api.tts.tts_api_v0 import router as ttsRouter
 from digitalHuman.server.api.llm.llm_api_v0 import router as llmRouter
 from digitalHuman.server.api.agent.agent_api_v0 import router as agentRouter
 from digitalHuman.server.api.rag.rag_api_v0 import router as ragRouter
+from digitalHuman.server.api.analytics.analytics_api_v0 import router as analyticsRouter
 from digitalHuman.utils import config, logger
 from digitalHuman.engine import EnginePool
 from digitalHuman.agent import AgentPool
@@ -86,3 +87,4 @@ app.include_router(ttsRouter, prefix=GLOABLE_PREFIX, tags=["TTS"])
 app.include_router(llmRouter, prefix=GLOABLE_PREFIX, tags=["LLM"])
 app.include_router(agentRouter, prefix=GLOABLE_PREFIX, tags=["AGENT"])
 app.include_router(ragRouter, prefix=GLOABLE_PREFIX, tags=["RAG"])
+app.include_router(analyticsRouter, prefix=GLOABLE_PREFIX, tags=["ANALYTICS"])

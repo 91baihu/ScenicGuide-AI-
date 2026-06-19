@@ -1,0 +1,35 @@
+NAME: "Kimi"
+VERSION: "v0.0.1"
+DESC: "Kimi大模型API (月之暗面, 兼容OpenAI协议)"
+META: {
+  official: "https://platform.moonshot.cn/",
+  configuration: "https://platform.moonshot.cn/console/api-keys",
+  tips: "前往Moonshot开放平台获取API Key后填入即可使用。",
+  fee: "paid"
+}
+PARAMETERS: [
+  {
+    name: "model",
+    description: "Kimi模型",
+    type: "string",
+    required: false,
+    choices: ["moonshot-v1-8k", "moonshot-v1-32k", "moonshot-v1-128k"],
+    default: "moonshot-v1-8k"
+  },
+  {
+    name: "base_url",
+    description: "API地址 (固定)",
+    type: "string",
+    required: false,
+    choices: [],
+    default: "https://api.moonshot.cn/v1"
+  },
+  {
+    name: "api_key",
+    description: "API密钥 (必填)",
+    type: "string",
+    required: true,
+    choices: [],
+    default: ""
+  }
+]

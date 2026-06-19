@@ -47,6 +47,15 @@ class RAGDocumentAddResp(BaseResponse):
 class RAGDocumentDeleteResp(BaseResponse):
     data: bool = False
 
+class RAGDocumentContentResp(BaseResponse):
+    data: dict = {}
+
+class RAGDocumentUpdateRequest(BaseModel):
+    content: str
+
+class RAGDocumentUpdateResp(BaseResponse):
+    data: int = 0
+
 
 # ========================= 工具函数 ===========================
 
@@ -146,3 +155,43 @@ def api_rag_delete_document(filename: str):
         response.data = False
         response.error(str(e))
     return JSONResponse(content=response.validate(RAGDocumentDeleteResp), status_code=200)
+
+
+@router.get("/documents/{filename}", response_model=RAGDocumentContentResp, summary="获取文档内容")
+def api_rag_get_document(filename: str):
+    """获取单个文档的原始内容"""
+    response = Response()
+    try:
+        rag = _get_rag()
+        content = rag.get_document_content(filename)
+        if content is None:
+            response.data = {}
+            response.error(f"Document '{filename}' not found")
+        else:
+            stats = rag.get_stats()
+            chunk_count = stats.get("sources", {}).get(filename, 0)
+            response.data = {
+                "filename": filename,
+                "content": content,
+                "chunks": chunk_count,
+            }
+            response.ok("success")
+    except Exception as e:
+        response.data = {}
+        response.error(str(e))
+    return JSONResponse(content=response.validate(RAGDocumentContentResp), status_code=200)
+
+
+@router.put("/documents/{filename}", response_model=RAGDocumentUpdateResp, summary="更新文档内容")
+def api_rag_update_document(filename: str, req: RAGDocumentUpdateRequest):
+    """更新知识库中的文档内容"""
+    response = Response()
+    try:
+        rag = _get_rag()
+        count = rag.update_document(filename, req.content)
+        response.data = count
+        response.ok(f"Document '{filename}' updated, total {count} chunks")
+    except Exception as e:
+        response.data = 0
+        response.error(str(e))
+    return JSONResponse(content=response.validate(RAGDocumentUpdateResp), status_code=200)

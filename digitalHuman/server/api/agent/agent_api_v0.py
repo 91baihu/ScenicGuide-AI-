@@ -99,15 +99,74 @@ async def api_agent_infer(request: Request, header: HeaderInfo, items: AgentEngi
 
 class ConfigSaveRequest(BaseModel):
     api_key: str = ""
+    provider: str = ""
+    base_url: str = ""
+    model: str = ""
 
 @router.post("/config/save", summary="保存Agent配置")
 async def api_save_config(req: ConfigSaveRequest):
-    """保存 DeepSeek API Key 到服务端"""
-    result = save_agent_config(req.api_key)
+    """保存 Agent LLM 配置 (API Key / 提供商 / 模型)"""
+    result = save_agent_config(
+        api_key=req.api_key,
+        provider=req.provider,
+        base_url=req.base_url,
+        model=req.model,
+    )
     return JSONResponse(content=result, status_code=200)
 
 @router.get("/config/load", summary="加载已保存的Agent配置")
 def api_load_config():
-    """加载已保存的 DeepSeek 配置"""
+    """加载已保存的 Agent 配置"""
     result = load_agent_config()
     return JSONResponse(content=result, status_code=200)
+
+
+@router.get("/providers", summary="获取可用LLM提供商列表")
+def api_get_providers():
+    """获取所有可用的 LLM 提供商及其默认配置"""
+    from digitalHuman.agent.scenic_guide_agent import LLM_PROVIDERS
+    return JSONResponse(content={
+        "code": 0,
+        "message": "success",
+        "data": list(LLM_PROVIDERS.values()),
+    }, status_code=200)
+
+
+# ========================= 数字人配置 ===========================
+
+class DigitalHumanConfigResp(BaseResponse):
+    data: dict = {}
+
+class DigitalHumanConfigSaveRequest(BaseModel):
+    appearance: dict = {}
+    voice: dict = {}
+    clothing: dict = {}
+    personality: dict = {}
+
+class DigitalHumanConfigSaveResp(BaseResponse):
+    data: dict = {}
+
+@router.get("/digital-human/config", response_model=DigitalHumanConfigResp, summary="加载数字人配置")
+def api_load_digital_human_config():
+    """加载数字人配置"""
+    response = Response()
+    try:
+        response.data = load_digital_human_config()
+        response.ok("success")
+    except Exception as e:
+        response.data = {}
+        response.error(str(e))
+    return JSONResponse(content=response.validate(DigitalHumanConfigResp), status_code=200)
+
+@router.put("/digital-human/config", response_model=DigitalHumanConfigSaveResp, summary="保存数字人配置")
+def api_save_digital_human_config(req: DigitalHumanConfigSaveRequest):
+    """保存数字人配置"""
+    response = Response()
+    try:
+        result = save_digital_human_config(req.model_dump())
+        response.data = result
+        response.ok("success")
+    except Exception as e:
+        response.data = {}
+        response.error(str(e))
+    return JSONResponse(content=response.validate(DigitalHumanConfigSaveResp), status_code=200)

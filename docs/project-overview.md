@@ -53,12 +53,12 @@
 
 ### 数据存储
 
-**本项目无数据库。** 所有状态管理如下：
-
 | 存储方式 | 位置 | 内容 |
 |----------|------|------|
-| 服务器内存 | Python dict/deque | 对话历史（每会话最多 5 轮），引擎/Agent 实例 |
+| **SQLite 数据库** | `outputs/conversations.db` | 对话历史持久化（会话 + 消息），支持数据分析查询 |
 | 文件持久化 | `configs/user_config.json` | 用户 API Key 配置 |
+| 文件持久化 | `configs/digital_human_config.json` | 数字人配置（外观/语音/服装/性格） |
+| 服务器内存 | EnginePool / AgentPool | 引擎和 Agent 单例实例 |
 | 浏览器 localStorage | Zustand persist | 前端所有设置（引擎选择、参数、背景、角色、主题、聊天记录等） |
 
 ---
@@ -112,19 +112,23 @@
 │   │   ├── models.py                    # Pydantic 请求/响应模型
 │   │   ├── header.py                    # 请求头提取
 │   │   ├── api/                         # API 路由定义
-│   │   │   ├── agent/agent_api_v0.py    # Agent REST + SSE
+│   │   │   ├── agent/agent_api_v0.py    # Agent REST + SSE + 数字人配置
+│   │   │   ├── analytics/analytics_api_v0.py  # ★ 数据分析 API
+│   │   │   ├── rag/rag_api_v0.py        # RAG 知识库 CRUD + 搜索
 │   │   │   ├── asr/asr_api_v0.py        # ASR REST + WebSocket
 │   │   │   ├── tts/tts_api_v0.py        # TTS REST
 │   │   │   ├── llm/llm_api_v0.py        # LLM REST + SSE
-│   │   │   └── common/common_api_v0.py  # 心跳 WebSocket
+│   │   │   └── common/common_api_v0.py  # 心跳 + 健康检查
 │   │   └── core/                        # API 业务逻辑实现
 │   │       ├── api_agent_v0_impl.py
+│   │       ├── api_analytics_v0_impl.py # ★ 数据分析实现
 │   │       ├── api_asr_v0_impl.py
 │   │       ├── api_tts_v0_impl.py
 │   │       └── api_llm_v0_impl.py
 │   ├── bin/app.py                       # Uvicorn 启动器
 │   └── utils/                           # 工具类
 │       ├── configParser.py              # YAML 配置加载
+│       ├── database.py                  # ★ SQLite 对话持久化 + 数据分析查询
 │       ├── env.py                       # 路径常量
 │       ├── logger.py                    # 日志
 │       ├── registry.py                  # 通用注册表模式（装饰器）
@@ -137,24 +141,38 @@
 ├── web/                                 # 前端 Next.js 应用
 │   ├── app/
 │   │   ├── layout.tsx                   # 根布局（字体、国际化、Live2D 脚本）
-│   │   └── (products)/sentio/           # 主应用路由组
-│   │       ├── page.tsx                 # 入口页 → 渲染 App
-│   │       ├── app.tsx                  # 主组件（Header + ChatBot + Live2D）
-│   │       ├── settings.tsx             # 设置弹窗
-│   │       ├── gallery.tsx              # 角色/背景画廊
-│   │       ├── hooks/
-│   │       │   ├── chat.ts              # 核心对话逻辑（Agent SSE → TTS → Live2D 音频队列）
-│   │       │   ├── live2d.ts            # Live2D 角色管理
-│   │       │   └── appConfig.ts         # 应用配置管理
-│   │       └── components/
-│   │           ├── header.tsx           # 顶部栏
-│   │           ├── live2d.tsx           # Live2D 画布 + 背景渲染
-│   │           ├── chatbot/             # 聊天组件（消息展示、输入框、语音、VAD）
-│   │           ├── settings/            # 设置组件（基础、背景、引擎、参数）
-│   │           └── selector/            # 语音选择器
+│   │   ├── (products)/sentio/           # 主应用路由组
+│   │   │   ├── page.tsx                 # 入口页 → 渲染 App
+│   │   │   ├── app.tsx                  # 主组件（Header + ChatBot + Live2D）
+│   │   │   ├── settings.tsx             # 设置弹窗
+│   │   │   ├── gallery.tsx              # 角色/背景画廊
+│   │   │   ├── hooks/
+│   │   │   │   ├── chat.ts              # 核心对话逻辑（Agent SSE → TTS → Live2D 音频队列）
+│   │   │   │   ├── live2d.ts            # Live2D 角色管理
+│   │   │   │   └── appConfig.ts         # 应用配置管理
+│   │   │   └── components/
+│   │   │       ├── header.tsx           # 顶部栏
+│   │   │       ├── live2d.tsx           # Live2D 画布 + 背景渲染
+│   │   │       ├── chatbot/             # 聊天组件（消息展示、输入框、语音、VAD）
+│   │   │       ├── settings/            # 设置组件（基础、背景、引擎、参数）
+│   │   │       └── selector/            # 语音选择器
+│   │   └── (admin)/admin/               # ★ 管理后台路由组
+│   │       ├── layout.tsx               # 管理后台布局（侧边栏导航）
+│   │       ├── page.tsx                 # 重定向到 dashboard
+│   │       ├── dashboard/               # 数据看板
+│   │       │   ├── page.tsx             # 看板页面（Victory 图表）
+│   │       │   └── components/          # 图表组件（8 个）
+│   │       ├── knowledge/               # 知识库管理
+│   │       │   ├── page.tsx             # 文档列表 + 编辑器
+│   │       │   └── components/          # 列表、编辑器组件
+│   │       └── digital-human/           # 数字人配置
+│   │           ├── page.tsx             # 配置表单（4 个 Tab）
+│   │           └── components/          # 外观、语音、服装、性格 Tab
 │   ├── lib/
 │   │   ├── api/                         # API 客户端（REST + WebSocket）
-│   │   ├── store/                       # Zustand 状态管理
+│   │   ├── store/
+│   │   │   ├── sentio.ts                # 主应用 Zustand 状态
+│   │   │   └── admin.ts                 # ★ 管理后台状态
 │   │   ├── live2d/                      # Live2D Cubism SDK（完整 Core + Framework）
 │   │   ├── utils/                       # 工具（音频转换、WebSocket、Web Speech）
 │   │   ├── protocol.ts                  # TypeScript 类型定义
@@ -230,7 +248,15 @@ Agent SSE 响应 → 按标点分句 → 逐句发送 TTS → 音频推入 Live2
 
 这是一个精心设计的流式架构，实现了"边生成边播放"的低延迟体验。
 
-### 4.8 其他功能
+### 4.8 管理后台
+
+访问 `http://localhost:3000/admin`，基于 SQLite 对话数据分析和 RAG 知识库：
+
+- **数据看板**：8 种图表（Victory 库），展示服务量趋势、游客关注点、热门问答、路线偏好、消费分析、满意度、访问高峰
+- **知识库管理**：文档列表 + 在线编辑器，支持添加/编辑/删除文档，保存后自动重新索引
+- **数字人配置**：外观（模型/缩放/唇形）、语音（引擎/语速/音调/音色）、服装风格、性格设置
+
+### 4.9 其他功能
 
 - **背景画廊**：静态图片、动态视频、渐变/纯色预设、自定义上传
 - **设置面板**：动态引擎配置，所有参数在 UI 中可调
@@ -254,6 +280,33 @@ Agent SSE 响应 → 按标点分句 → 逐句发送 TTS → 音频推入 Live2
 | POST | `/engine` | **Agent 推理（SSE 流式）** — 核心接口 |
 | POST | `/config/save` | 保存 API Key 到服务器 |
 | GET | `/config/load` | 加载已保存的 API Key 配置 |
+| GET | `/digital-human/config` | 加载数字人配置 |
+| PUT | `/digital-human/config` | 保存数字人配置 |
+
+### Analytics API (`/adh/analytics/v0`)
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/overview` | 数据总览 KPI（总会话/消息/平均/今日） |
+| GET | `/service-volume?days=30` | 服务量趋势（按日期分组） |
+| GET | `/tourist-concerns` | 游客关注点分布（关键词分析） |
+| GET | `/hot-questions?limit=10` | 热门问答 Top N |
+| GET | `/route-preferences` | 路线偏好（景点组合） |
+| GET | `/consumption` | 消费话题分析 |
+| GET | `/satisfaction` | 满意度指标（参与度/完成率/回访率） |
+| GET | `/peak-hours` | 访问高峰时段（24h 分布） |
+
+### RAG API (`/adh/rag/v0`)
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/stats` | 知识库统计信息 |
+| GET | `/documents` | 列出所有文档 |
+| GET | `/documents/{filename}` | 获取单个文档内容 |
+| POST | `/search` | 搜索知识库 |
+| POST | `/documents` | 添加文档 |
+| PUT | `/documents/{filename}` | 更新文档内容 |
+| DELETE | `/documents/{filename}` | 删除文档 |
 
 ### ASR API (`/adh/asr/v0`)
 
@@ -327,46 +380,42 @@ http://localhost:3000
 
 ## 八、已知局限与潜在优化方向
 
-> 以下为项目现状中可改进的方面，供豆包参考提出优化建议。
+> 以下为项目现状中可改进的方面。
 
-### 8.1 数据持久化
-- 对话历史仅存内存，服务重启后丢失
-- 无用户系统、无会话持久化
+### 8.1 数据持久化 ✅ 已改进
+- ~~对话历史仅存内存~~ → 已使用 SQLite 持久化（`outputs/conversations.db`）
+- 无用户系统、无会话持久化（按 conversation_id 管理）
 - 前端设置仅存 localStorage，换设备即丢失
 
 ### 8.2 安全性
-- CORS 完全开放 (`allow_origins=["*"]`)
+- CORS 可配置（`config.yaml` 中 `CORS_ORIGINS`）
 - 无认证/授权机制（无登录、无 JWT、无 OAuth）
 - 用户识别仅依赖 HTTP 请求头，默认 "tester"
 
 ### 8.3 可扩展性
-- 单进程内存存储，不支持水平扩展
+- 单进程 SQLite 存储，不支持水平扩展
 - 无消息队列，无法处理高并发
-- 无数据库，无法支持多用户/多会话场景
 
 ### 8.4 前端架构
 - 使用 React 19 RC 版本，存在稳定性风险
 - Live2D Cubism SDK 完整打包在项目中（较大体积）
-- `strictMode: false` 关闭了 React 严格模式
 
 ### 8.5 后端架构
-- 配置文件和模板文件内容重复（`config.yaml` 与 `config_template.yaml`）
 - 异步处理可进一步优化（部分同步调用阻塞事件循环）
-- 缺少统一的错误处理和日志追踪
 
-### 8.6 RAG 服务
+### 8.6 RAG 服务 ✅ 已改进
 - BM25 检索精度有限，向量检索为可选
-- 无文档自动更新机制
-- 知识库管理缺少 CRUD 接口
+- ~~知识库管理缺少 CRUD 接口~~ → 已实现完整 CRUD（添加/查询/更新/删除文档）
+- 支持在线编辑和搜索测试
 
-### 8.7 测试与 CI/CD
-- 未发现单元测试或集成测试
-- 未发现 CI/CD 流水线配置
-- 缺少代码质量检查（lint、format）
+### 8.7 测试与 CI/CD ✅ 已改进
+- ~~未发现单元测试或集成测试~~ → 87 个测试用例（pytest）
+- CI/CD 流水线配置待完善
+- 代码质量检查（ESLint 已配置）
 
 ### 8.8 国际化
 - 仅支持中/英两种语言
-- 部分硬编码中文字符串未提取到 i18n 文件
+- 管理后台已完整支持 i18n
 
 ---
 

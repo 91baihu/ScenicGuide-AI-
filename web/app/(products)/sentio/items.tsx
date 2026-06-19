@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
     Dropdown,
     DropdownMenu,
@@ -12,7 +13,8 @@ import {
 import {
     Cog8ToothIcon,
     ChevronDownIcon,
-    Bars3Icon
+    Bars3Icon,
+    ChartBarIcon
 } from "@heroicons/react/24/solid";
 import { useTranslations } from 'next-intl';
 import { Settings } from "./settings";
@@ -20,6 +22,8 @@ import { Settings } from "./settings";
 
 export function Items() {
     const t = useTranslations('Products.sentio.items');
+    const tAdmin = useTranslations('Admin');
+    const router = useRouter();
     const [isOpen, setIsOpen] = useState(false);
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
@@ -59,6 +63,13 @@ export function Items() {
                         onPress={() => setIsSettingsOpen(true)}
                     >
                         {t('setting')}
+                    </DropdownItem>
+                    <DropdownItem
+                        key="admin"
+                        startContent={<ChartBarIcon className="size-6"/>}
+                        onPress={() => router.push('/admin')}
+                    >
+                        {tAdmin('admin')}
                     </DropdownItem>
                 </DropdownMenu>
             </Dropdown>

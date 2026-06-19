@@ -1,0 +1,35 @@
+NAME: "Doubao"
+VERSION: "v0.0.1"
+DESC: "豆包大模型API (字节跳动, 兼容OpenAI协议)"
+META: {
+  official: "https://www.volcengine.com/product/doubao",
+  configuration: "https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey",
+  tips: "前往火山引擎获取API Key后填入即可使用。注意：豆包使用endpoint ID作为model参数。",
+  fee: "paid"
+}
+PARAMETERS: [
+  {
+    name: "model",
+    description: "豆包模型 (或Endpoint ID)",
+    type: "string",
+    required: false,
+    choices: ["doubao-1.5-pro-32k", "doubao-1.5-lite-32k", "doubao-pro-32k", "doubao-lite-32k"],
+    default: "doubao-1.5-pro-32k"
+  },
+  {
+    name: "base_url",
+    description: "API地址 (固定)",
+    type: "string",
+    required: false,
+    choices: [],
+    default: "https://ark.cn-beijing.volces.com/api/v3"
+  },
+  {
+    name: "api_key",
+    description: "API密钥 (必填)",
+    type: "string",
+    required: true,
+    choices: [],
+    default: ""
+  }
+]

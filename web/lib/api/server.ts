@@ -284,9 +284,12 @@ export function api_get_engine_config(
 
 export async function api_agent_save_config(
     api_key: string,
+    provider: string = '',
+    base_url: string = '',
+    model: string = '',
 ): Promise<{ status: string; message: string }> {
     const path = `${AGENT_PATH}/config/save`;
-    const body = JSON.stringify({ api_key });
+    const body = JSON.stringify({ api_key, provider, base_url, model });
     return post(path, body, null).then((response: any) => {
         return response;
     }).catch(() => {
@@ -294,11 +297,172 @@ export async function api_agent_save_config(
     });
 }
 
-export async function api_agent_load_config(): Promise<{ api_key?: string; base_url?: string; model?: string }> {
+export async function api_agent_load_config(): Promise<{ api_key?: string; provider?: string; base_url?: string; model?: string }> {
     const path = `${AGENT_PATH}/config/load`;
     return get(path, null).then((response: any) => {
         return response || {};
     }).catch(() => {
         return {};
+    });
+}
+
+export async function api_agent_get_providers(): Promise<{ name: string; base_url: string; default_model: string }[]> {
+    const path = `${AGENT_PATH}/providers`;
+    return get(path, null).then((response: any) => {
+        return response.data || [];
+    }).catch(() => {
+        return [];
+    });
+}
+
+// =========================== Analytics APIs ===========================
+const ANALYTICS_PATH = BASE_PATH + `/analytics/${SERVER_VERSION}`
+
+export async function api_analytics_overview(): Promise<Record<string, unknown>> {
+    const path = `${ANALYTICS_PATH}/overview`;
+    return get(path, null).then((response: any) => {
+        return response.data || {};
+    }).catch((): Record<string, unknown> => {
+        return {};
+    });
+}
+
+export async function api_analytics_service_volume(days: number = 30): Promise<Record<string, unknown>[]> {
+    const path = `${ANALYTICS_PATH}/service-volume?days=${days}`;
+    return get(path, null).then((response: any) => {
+        return response.data || [];
+    }).catch((): Record<string, unknown>[] => {
+        return [] as Record<string, unknown>[];
+    });
+}
+
+export async function api_analytics_tourist_concerns(): Promise<Record<string, unknown>[]> {
+    const path = `${ANALYTICS_PATH}/tourist-concerns`;
+    return get(path, null).then((response: any) => {
+        return response.data || [];
+    }).catch((): Record<string, unknown>[] => {
+        return [] as Record<string, unknown>[];
+    });
+}
+
+export async function api_analytics_hot_questions(limit: number = 10): Promise<Record<string, unknown>[]> {
+    const path = `${ANALYTICS_PATH}/hot-questions?limit=${limit}`;
+    return get(path, null).then((response: any) => {
+        return response.data || [];
+    }).catch((): Record<string, unknown>[] => {
+        return [] as Record<string, unknown>[];
+    });
+}
+
+export async function api_analytics_route_preferences(): Promise<Record<string, unknown>[]> {
+    const path = `${ANALYTICS_PATH}/route-preferences`;
+    return get(path, null).then((response: any) => {
+        return response.data || [];
+    }).catch((): Record<string, unknown>[] => {
+        return [] as Record<string, unknown>[];
+    });
+}
+
+export async function api_analytics_consumption(): Promise<Record<string, unknown>[]> {
+    const path = `${ANALYTICS_PATH}/consumption`;
+    return get(path, null).then((response: any) => {
+        return response.data || [];
+    }).catch((): Record<string, unknown>[] => {
+        return [] as Record<string, unknown>[];
+    });
+}
+
+export async function api_analytics_satisfaction(): Promise<Record<string, unknown>> {
+    const path = `${ANALYTICS_PATH}/satisfaction`;
+    return get(path, null).then((response: any) => {
+        return response.data || {};
+    }).catch((): Record<string, unknown> => {
+        return {};
+    });
+}
+
+export async function api_analytics_peak_hours(): Promise<Record<string, unknown>[]> {
+    const path = `${ANALYTICS_PATH}/peak-hours`;
+    return get(path, null).then((response: any) => {
+        return response.data || [];
+    }).catch((): Record<string, unknown>[] => {
+        return [] as Record<string, unknown>[];
+    });
+}
+
+// =========================== RAG Admin APIs ===========================
+const RAG_PATH = BASE_PATH + `/rag/${SERVER_VERSION}`
+
+export async function api_rag_list_documents(): Promise<Record<string, unknown>[]> {
+    const path = `${RAG_PATH}/documents`;
+    return get(path, null).then((response: any) => {
+        return response.data || [];
+    }).catch((): Record<string, unknown>[] => {
+        return [] as Record<string, unknown>[];
+    });
+}
+
+export async function api_rag_get_document(filename: string): Promise<Record<string, unknown>> {
+    const path = `${RAG_PATH}/documents/${encodeURIComponent(filename)}`;
+    return get(path, null).then((response: any) => {
+        return response.data || {};
+    }).catch((): Record<string, unknown> => {
+        return {};
+    });
+}
+
+export async function api_rag_add_document(filename: string, content: string): Promise<number> {
+    const path = `${RAG_PATH}/documents`;
+    return post(path, JSON.stringify({ filename, content }), null).then((response: any) => {
+        return response.data || 0;
+    }).catch((): number => {
+        return 0;
+    });
+}
+
+export async function api_rag_update_document(filename: string, content: string): Promise<number> {
+    const path = `${RAG_PATH}/documents/${encodeURIComponent(filename)}`;
+    return put(path, JSON.stringify({ content }), null).then((response: any) => {
+        return response.data || 0;
+    }).catch((): number => {
+        return 0;
+    });
+}
+
+export async function api_rag_delete_document(filename: string): Promise<boolean> {
+    const path = `${RAG_PATH}/documents/${encodeURIComponent(filename)}`;
+    return del(path, null).then((response: any) => {
+        return response.data || false;
+    }).catch((): boolean => {
+        return false;
+    });
+}
+
+export async function api_rag_search(query: string, top_k: number = 5): Promise<Record<string, unknown>[]> {
+    const path = `${RAG_PATH}/search`;
+    return post(path, JSON.stringify({ query, top_k }), null).then((response: any) => {
+        return response.data || [];
+    }).catch((): Record<string, unknown>[] => {
+        return [] as Record<string, unknown>[];
+    });
+}
+
+// =========================== Digital Human Config APIs ===========================
+
+export async function api_dh_get_config(): Promise<Record<string, unknown>> {
+    const path = `${AGENT_PATH}/digital-human/config`;
+    return get(path, null).then((response: any) => {
+        return response.data || {};
+    }).catch((): Record<string, unknown> => {
+        return {};
+    });
+}
+
+export async function api_dh_save_config(config: Record<string, unknown>): Promise<Record<string, unknown>> {
+    const path = `${AGENT_PATH}/digital-human/config`;
+    return put(path, JSON.stringify(config), null).then((response: any) => {
+        return response.data || {};
+    }).catch((): Record<string, unknown> => {
+        return { status: 'error', message: '保存失败' };
     });
 }

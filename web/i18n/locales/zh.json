@@ -120,7 +120,8 @@
           "title": "语音合成"
         },
         "agent": {
-          "title": "AI智能体"
+          "title": "AI智能体",
+          "provider": "选择提供商"
         },
         "background": {
           "title": "页面背景",
@@ -249,5 +250,84 @@
     "processing": "处理中",
     "rechargeSuccessful": "充值成功",
     "rechargeFailed": "充值失败"
+  },
+  "Admin": {
+    "title": "管理后台",
+    "backToSentio": "返回景小游",
+    "sidebar": {
+      "dashboard": "数据看板",
+      "knowledge": "知识库管理",
+      "digitalHuman": "数字人配置"
+    },
+    "dashboard": {
+      "title": "数据看板",
+      "overview": {
+        "totalConversations": "总会话数",
+        "totalMessages": "总消息数",
+        "avgMessages": "平均消息/会话",
+        "todayConversations": "今日会话"
+      },
+      "serviceVolume": "服务量趋势",
+      "touristConcerns": "游客关注点",
+      "hotQuestions": "热门问答",
+      "routePreferences": "路线偏好",
+      "consumption": "消费分析",
+      "satisfaction": "满意度",
+      "peakHours": "访问高峰",
+      "noData": "暂无数据，开始对话后即可查看分析"
+    },
+    "knowledge": {
+      "title": "知识库管理",
+      "addDocument": "添加文档",
+      "editDocument": "编辑文档",
+      "deleteDocument": "删除文档",
+      "searchPlaceholder": "搜索文档...",
+      "filename": "文件名",
+      "content": "内容",
+      "chunks": "分块数",
+      "save": "保存",
+      "saveSuccess": "文档保存成功",
+      "deleteSuccess": "文档删除成功",
+      "addSuccess": "文档添加成功",
+      "searchResults": "搜索结果",
+      "confirmDelete": "确认删除此文档吗？",
+      "filenameRequired": "文件名必须以 .txt 结尾",
+      "contentRequired": "内容不能为空"
+    },
+    "digitalHuman": {
+      "title": "数字人配置",
+      "save": "保存配置",
+      "saveSuccess": "数字人配置已保存",
+      "appearance": {
+        "title": "外观设置",
+        "model": "模型",
+        "scale": "缩放",
+        "positionX": "X轴位置",
+        "positionY": "Y轴位置",
+        "lipFactor": "唇形系数"
+      },
+      "voice": {
+        "title": "语音设置",
+        "engine": "引擎",
+        "speed": "语速",
+        "pitch": "音调",
+        "volume": "音量",
+        "voiceName": "音色"
+      },
+      "clothing": {
+        "title": "服装风格",
+        "style": "样式",
+        "primaryColor": "主色",
+        "secondaryColor": "副色",
+        "accessories": "配饰"
+      },
+      "personality": {
+        "title": "性格设置",
+        "name": "名称",
+        "greeting": "问候语",
+        "systemPromptSuffix": "系统提示词后缀"
+      }
+    },
+    "admin": "管理后台"
   }
 }

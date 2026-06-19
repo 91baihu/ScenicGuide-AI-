@@ -325,6 +325,23 @@ class ScenicRAGService:
             "sources": sources,
         }
 
+    def get_document_content(self, filename: str) -> Optional[str]:
+        """读取文档原始内容"""
+        filepath = os.path.join(self.knowledge_dir, filename)
+        if not os.path.exists(filepath):
+            return None
+        try:
+            with open(filepath, 'r', encoding='utf-8') as f:
+                return f.read()
+        except Exception as e:
+            logger.error(f"[RAG] Failed to read document '{filename}': {e}")
+            return None
+
+    def update_document(self, filename: str, content: str) -> int:
+        """更新文档内容（原子操作：删除旧文件 + 添加新内容）"""
+        self.remove_document(filename)
+        return self.add_document(filename, content)
+
     def reset(self):
         """重置"""
         self._documents = []

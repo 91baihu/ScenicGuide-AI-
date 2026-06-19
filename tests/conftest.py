@@ -59,3 +59,32 @@ def test_client():
     from digitalHuman.server.router import app
 
     return app
+
+
+@pytest.fixture
+def populated_db(tmp_path):
+    """带测试数据的 ConversationDB fixture"""
+    from digitalHuman.utils.database import ConversationDB
+
+    db = ConversationDB(db_path=str(tmp_path / "test_analytics.db"))
+    # 创建 10 个测试会话，每个有用户消息和助手回复
+    for i in range(10):
+        db.create_conversation(f"conv-{i}")
+        db.add_message(f"conv-{i}", "user", f"灵山大佛门票多少钱？我想去祈福 {i}")
+        db.add_message(f"conv-{i}", "assistant", f"灵山胜境成人票210元。 {i}")
+    # 添加一些有不同关键词的消息
+    db.create_conversation("conv-extra-1")
+    db.add_message("conv-extra-1", "user", "推荐一下游览路线，怎么去梵宫？")
+    db.add_message("conv-extra-1", "assistant", "推荐历史探秘路线，约6小时。")
+
+    db.create_conversation("conv-extra-2")
+    db.add_message("conv-extra-2", "user", "附近有什么好吃的餐厅吗？")
+    db.add_message("conv-extra-2", "assistant", "景区内有素斋餐厅。")
+
+    return db
+
+
+@pytest.fixture
+def dh_config_path(tmp_path):
+    """临时数字人配置文件路径"""
+    return str(tmp_path / "digital_human_config.json")

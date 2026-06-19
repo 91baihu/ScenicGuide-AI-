@@ -119,7 +119,8 @@
           "title": "TTS"
         },
         "agent": {
-          "title": "AI Agent"
+          "title": "AI Agent",
+          "provider": "Provider"
         },
         "background": {
           "title": "Background",
@@ -248,5 +249,84 @@
     "processing":"Processing",
     "rechargeSuccessful":"Recharge successful",
     "rechargeFailed":"Recharge failed"
+  },
+  "Admin": {
+    "title": "Admin Dashboard",
+    "backToSentio": "Back to Sentio",
+    "sidebar": {
+      "dashboard": "Dashboard",
+      "knowledge": "Knowledge Base",
+      "digitalHuman": "Digital Human"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "overview": {
+        "totalConversations": "Total Conversations",
+        "totalMessages": "Total Messages",
+        "avgMessages": "Avg Messages/Conversation",
+        "todayConversations": "Today's Conversations"
+      },
+      "serviceVolume": "Service Volume",
+      "touristConcerns": "Tourist Concerns",
+      "hotQuestions": "Hot Questions",
+      "routePreferences": "Route Preferences",
+      "consumption": "Consumption Analysis",
+      "satisfaction": "Satisfaction",
+      "peakHours": "Peak Hours",
+      "noData": "No data yet. Start a conversation to view analytics."
+    },
+    "knowledge": {
+      "title": "Knowledge Base",
+      "addDocument": "Add Document",
+      "editDocument": "Edit Document",
+      "deleteDocument": "Delete Document",
+      "searchPlaceholder": "Search documents...",
+      "filename": "Filename",
+      "content": "Content",
+      "chunks": "Chunks",
+      "save": "Save",
+      "saveSuccess": "Document saved successfully",
+      "deleteSuccess": "Document deleted successfully",
+      "addSuccess": "Document added successfully",
+      "searchResults": "Search Results",
+      "confirmDelete": "Are you sure you want to delete this document?",
+      "filenameRequired": "Filename must end with .txt",
+      "contentRequired": "Content cannot be empty"
+    },
+    "digitalHuman": {
+      "title": "Digital Human Config",
+      "save": "Save Config",
+      "saveSuccess": "Digital human config saved",
+      "appearance": {
+        "title": "Appearance",
+        "model": "Model",
+        "scale": "Scale",
+        "positionX": "Position X",
+        "positionY": "Position Y",
+        "lipFactor": "Lip Factor"
+      },
+      "voice": {
+        "title": "Voice",
+        "engine": "Engine",
+        "speed": "Speed",
+        "pitch": "Pitch",
+        "volume": "Volume",
+        "voiceName": "Voice"
+      },
+      "clothing": {
+        "title": "Clothing Style",
+        "style": "Style",
+        "primaryColor": "Primary Color",
+        "secondaryColor": "Secondary Color",
+        "accessories": "Accessories"
+      },
+      "personality": {
+        "title": "Personality",
+        "name": "Name",
+        "greeting": "Greeting",
+        "systemPromptSuffix": "System Prompt Suffix"
+      }
+    },
+    "admin": "Admin"
   }
 }

@@ -1,0 +1,35 @@
+NAME: "ZhipuGLM"
+VERSION: "v0.0.1"
+DESC: "智谱GLM大模型API (兼容OpenAI协议)"
+META: {
+  official: "https://open.bigmodel.cn/",
+  configuration: "https://open.bigmodel.cn/usercenter/apikeys",
+  tips: "前往智谱开放平台获取API Key后填入即可使用。",
+  fee: "paid"
+}
+PARAMETERS: [
+  {
+    name: "model",
+    description: "智谱GLM模型",
+    type: "string",
+    required: false,
+    choices: ["glm-4-flash", "glm-4", "glm-4-plus", "glm-4-long"],
+    default: "glm-4-flash"
+  },
+  {
+    name: "base_url",
+    description: "API地址 (固定)",
+    type: "string",
+    required: false,
+    choices: [],
+    default: "https://open.bigmodel.cn/api/paas/v4"
+  },
+  {
+    name: "api_key",
+    description: "API密钥 (必填)",
+    type: "string",
+    required: true,
+    choices: [],
+    default: ""
+  }
+]
