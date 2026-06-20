@@ -99,8 +99,7 @@ scenic-guide-digital-human/
 │   │   └── ...
 │   └── ...
 │
-├── docker/                          # Docker 配置
-└── assets/                          # 项目截图
+└── docker/                          # Docker 配置
 ```
 
 ---
@@ -204,7 +203,7 @@ npm run dev
 
 ### 4. Live2D 数字人
 
-- 支持 Haru、Kei、Chitose 等 12 款免费 Live2D 角色
+- 支持 HaruGreeter、Hiyori、Tsumiki 等 3 款免费 Live2D 角色
 - 画廊可切换角色，支持自定义模型导入
 - 唇形同步：TTS 音频驱动口型动画
 

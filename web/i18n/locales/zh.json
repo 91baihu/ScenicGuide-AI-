@@ -123,6 +123,10 @@
           "title": "AI智能体",
           "provider": "选择提供商"
         },
+        "character": {
+          "title": "角色切换",
+          "tip": "选择你喜爱的数字人角色，点击即可切换。"
+        },
         "background": {
           "title": "页面背景",
           "formatError": "仅支持图片格式 (JPG/PNG/WebP)",
@@ -274,7 +278,20 @@
       "consumption": "消费分析",
       "satisfaction": "满意度",
       "peakHours": "访问高峰",
-      "noData": "暂无数据，开始对话后即可查看分析"
+      "noData": "暂无数据，开始对话后即可查看分析",
+      "tourist": {
+        "title": "游客行为分析",
+        "noData": "暂无游客行为数据",
+        "totalTourists": "独立游客数",
+        "avgCost": "平均消费",
+        "avgStay": "平均停留(h)",
+        "avgSatisfaction": "平均满意度",
+        "monthlyTrend": "月度访问趋势",
+        "attractionPopularity": "景点热度排名",
+        "consumptionStructure": "消费结构分析",
+        "ageDistribution": "年龄段分布",
+        "satisfactionDistribution": "满意度评分分布"
+      }
     },
     "knowledge": {
       "title": "知识库管理",

@@ -37,7 +37,6 @@ export function TouristConcernsChart({ data }: { data: ConcernData[] }) {
             </CardHeader>
             <CardBody className="p-4 flex flex-col items-center">
                 <VictoryPie
-                    standalone={true}
                     data={chartData}
                     height={250}
                     width={350}

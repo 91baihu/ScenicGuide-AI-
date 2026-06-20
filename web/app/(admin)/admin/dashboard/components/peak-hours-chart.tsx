@@ -41,7 +41,6 @@ export function PeakHoursChart({ data }: { data: PeakHourData[] }) {
             </CardHeader>
             <CardBody className="p-4">
                 <VictoryChart
-                    standalone={true}
                     height={250}
                     padding={{ top: 20, bottom: 50, left: 50, right: 20 }}
                 >

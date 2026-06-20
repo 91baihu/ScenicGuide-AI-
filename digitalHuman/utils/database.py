@@ -45,7 +45,40 @@ class ConversationDB:
                 CREATE INDEX IF NOT EXISTS idx_messages_conversation
                 ON messages(conversation_id, id)
             """)
+        self._init_tourist_table()
         logger.info(f"[DB] Database initialized at {self.db_path}")
+
+    def _init_tourist_table(self):
+        """初始化游客行为数据表"""
+        with self._connect() as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS tourist_behavior (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    tourist_id TEXT NOT NULL,
+                    age INTEGER,
+                    gender TEXT,
+                    attraction_name TEXT,
+                    attraction_type TEXT,
+                    visit_date TEXT,
+                    stay_duration REAL,
+                    ticket_cost REAL,
+                    food_cost REAL,
+                    shopping_cost REAL,
+                    transport_cost REAL,
+                    entertainment_cost REAL,
+                    total_cost REAL,
+                    group_size INTEGER,
+                    satisfaction INTEGER
+                )
+            """)
+            conn.execute("""
+                CREATE INDEX IF NOT EXISTS idx_tourist_visit_date
+                ON tourist_behavior(visit_date)
+            """)
+            conn.execute("""
+                CREATE INDEX IF NOT EXISTS idx_tourist_attraction
+                ON tourist_behavior(attraction_name)
+            """)
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path)
@@ -197,3 +230,120 @@ class ConversationDB:
             return 0.0
         total_msg = self.get_total_messages()
         return round(total_msg / total_conv, 1)
+
+    # ======================== 游客行为数据方法 ========================
+
+    def import_tourist_data(self, rows: List[Dict]) -> int:
+        """批量导入游客行为数据，返回导入行数"""
+        with self._connect() as conn:
+            conn.executemany(
+                """INSERT INTO tourist_behavior
+                   (tourist_id, age, gender, attraction_name, attraction_type,
+                    visit_date, stay_duration, ticket_cost, food_cost, shopping_cost,
+                    transport_cost, entertainment_cost, total_cost, group_size, satisfaction)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                [(r["tourist_id"], r["age"], r["gender"], r["attraction_name"],
+                  r["attraction_type"], r["visit_date"], r["stay_duration"],
+                  r["ticket_cost"], r["food_cost"], r["shopping_cost"],
+                  r["transport_cost"], r["entertainment_cost"], r["total_cost"],
+                  r["group_size"], r["satisfaction"]) for r in rows]
+            )
+        return len(rows)
+
+    def get_tourist_count(self) -> int:
+        """获取游客行为数据总行数"""
+        with self._connect() as conn:
+            row = conn.execute("SELECT COUNT(*) as count FROM tourist_behavior").fetchone()
+        return row["count"] if row else 0
+
+    def get_tourist_overview(self) -> Dict:
+        """游客总览 KPI"""
+        with self._connect() as conn:
+            row = conn.execute("""
+                SELECT COUNT(DISTINCT tourist_id) as total_tourists,
+                       ROUND(AVG(total_cost), 2) as avg_cost,
+                       ROUND(AVG(stay_duration), 1) as avg_stay,
+                       ROUND(AVG(satisfaction), 1) as avg_satisfaction,
+                       ROUND(AVG(ticket_cost), 2) as avg_ticket,
+                       ROUND(AVG(food_cost), 2) as avg_food
+                FROM tourist_behavior
+            """).fetchone()
+        return dict(row) if row else {}
+
+    def get_tourist_monthly_trend(self) -> List[Dict]:
+        """按月统计访问量趋势"""
+        with self._connect() as conn:
+            rows = conn.execute("""
+                SELECT strftime('%Y-%m', visit_date) as month,
+                       COUNT(*) as count
+                FROM tourist_behavior
+                GROUP BY month
+                ORDER BY month ASC
+            """).fetchall()
+        return [dict(r) for r in rows]
+
+    def get_tourist_attraction_popularity(self, limit: int = 10) -> List[Dict]:
+        """景点访问热度排名"""
+        with self._connect() as conn:
+            rows = conn.execute("""
+                SELECT attraction_name as attraction, COUNT(*) as count
+                FROM tourist_behavior
+                GROUP BY attraction_name
+                ORDER BY count DESC
+                LIMIT ?
+            """, (limit,)).fetchall()
+        return [dict(r) for r in rows]
+
+    def get_tourist_consumption_structure(self) -> List[Dict]:
+        """消费结构分析 — 各类消费平均值"""
+        with self._connect() as conn:
+            row = conn.execute("""
+                SELECT ROUND(AVG(ticket_cost), 2) as "门票",
+                       ROUND(AVG(food_cost), 2) as "餐饮",
+                       ROUND(AVG(shopping_cost), 2) as "购物",
+                       ROUND(AVG(transport_cost), 2) as "交通",
+                       ROUND(AVG(entertainment_cost), 2) as "娱乐"
+                FROM tourist_behavior
+            """).fetchone()
+        if not row:
+            return []
+        return [{"category": k, "avg_cost": row[k]} for k in ["门票", "餐饮", "购物", "交通", "娱乐"]]
+
+    def get_tourist_age_distribution(self) -> List[Dict]:
+        """年龄段分布"""
+        with self._connect() as conn:
+            rows = conn.execute("""
+                SELECT
+                    CASE
+                        WHEN age < 25 THEN '18-24'
+                        WHEN age < 35 THEN '25-34'
+                        WHEN age < 45 THEN '35-44'
+                        WHEN age < 55 THEN '45-54'
+                        WHEN age < 65 THEN '55-64'
+                        ELSE '65+'
+                    END as age_range,
+                    COUNT(*) as count
+                FROM tourist_behavior
+                GROUP BY age_range
+                ORDER BY age_range
+            """).fetchall()
+        result = [dict(r) for r in rows]
+        total = sum(r["count"] for r in result)
+        for r in result:
+            r["percentage"] = round(r["count"] / total * 100, 1) if total > 0 else 0
+        return result
+
+    def get_tourist_satisfaction_distribution(self) -> List[Dict]:
+        """满意度评分分布"""
+        with self._connect() as conn:
+            rows = conn.execute("""
+                SELECT satisfaction as score, COUNT(*) as count
+                FROM tourist_behavior
+                GROUP BY satisfaction
+                ORDER BY satisfaction ASC
+            """).fetchall()
+        result = [dict(r) for r in rows]
+        total = sum(r["count"] for r in result)
+        for r in result:
+            r["percentage"] = round(r["count"] / total * 100, 1) if total > 0 else 0
+        return result

@@ -43,7 +43,6 @@ export function ServiceVolumeChart({ data }: { data: VolumeData[] }) {
             </CardHeader>
             <CardBody className="p-4">
                 <VictoryChart
-                    standalone={true}
                     height={250}
                     containerComponent={<VictoryVoronoiContainer />}
                     padding={{ top: 20, bottom: 50, left: 50, right: 20 }}

@@ -17,6 +17,7 @@ import { useSentioThemeStore } from '@/lib/store/sentio';
 import { BasicTab } from './components/settings/basic';
 import { ASRTab, TTSTab, AgentTab } from './components/settings/engine'
 import { BackgroundTab } from './components/settings/background';
+import { CharacterTab } from './components/settings/character';
 import { APP_TYPE } from '@/lib/protocol';
 
 function FreedomSettingsTabs() {
@@ -28,6 +29,9 @@ function FreedomSettingsTabs() {
             </Tab>
             <Tab key='background' title={t('background.title')}>
                 <BackgroundTab />
+            </Tab>
+            <Tab key='character' title={t('character.title')}>
+                <CharacterTab />
             </Tab>
             <Tab key='asr' title={t('asr.title')}>
                 <ASRTab />

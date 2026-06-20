@@ -55,7 +55,7 @@
 
 | 存储方式 | 位置 | 内容 |
 |----------|------|------|
-| **SQLite 数据库** | `outputs/conversations.db` | 对话历史持久化（会话 + 消息），支持数据分析查询 |
+| **SQLite 数据库** | `outputs/conversations.db` | 对话历史持久化（会话 + 消息）+ 游客行为数据（tourist_behavior 表），支持数据分析查询 |
 | 文件持久化 | `configs/user_config.json` | 用户 API Key 配置 |
 | 文件持久化 | `configs/digital_human_config.json` | 数字人配置（外观/语音/服装/性格） |
 | 服务器内存 | EnginePool / AgentPool | 引擎和 Agent 单例实例 |
@@ -135,6 +135,9 @@
 │       ├── audio.py                     # 音频格式转换
 │       └── streamParser.py              # 流式响应解析（思考/正文分离）
 │
+├── scripts/
+│   └── import_tourist_data.py           # 游客行为数据导入脚本（xlsx → SQLite）
+│
 ├── services/
 │   └── scenic_rag.py                    # RAG 服务：BM25 + 向量检索
 │
@@ -191,7 +194,6 @@
 │   ├── nginx.Dockerfile                 # Nginx 反向代理镜像
 │   └── nginx/default.conf               # Nginx 路由配置
 │
-├── assets/                              # README 截图
 ├── logs/                                # 运行时日志
 └── outputs/                             # 运行时输出（音频文件、RAG 数据）
 ```
@@ -230,7 +232,7 @@
 ### 4.5 Live2D 数字人
 
 - 集成完整 **Cubism SDK**（Core + Framework）
-- 内置 **12 个免费角色模型**：HaruGreeter, Haru, Kei, Chitose, Epsilon, Hibiki, Hiyori, Izumi, Mao, Rice, Shizuku, Tsumiki
+- 内置 **3 个免费角色模型**：HaruGreeter, Hiyori, Tsumiki
 - **口型同步**：TTS 音频驱动 Live2D 嘴部动画，可配置 lip factor
 - 支持表情、动作、物理模拟
 
@@ -252,7 +254,7 @@ Agent SSE 响应 → 按标点分句 → 逐句发送 TTS → 音频推入 Live2
 
 访问 `http://localhost:3000/admin`，基于 SQLite 对话数据分析和 RAG 知识库：
 
-- **数据看板**：8 种图表（Victory 库），展示服务量趋势、游客关注点、热门问答、路线偏好、消费分析、满意度、访问高峰
+- **数据看板**：14 种图表（Victory 库），展示服务量趋势、游客关注点、热门问答、路线偏好、消费分析、满意度、访问高峰，以及游客行为分析（月度趋势、景点热度、消费结构、年龄分布、满意度分布）
 - **知识库管理**：文档列表 + 在线编辑器，支持添加/编辑/删除文档，保存后自动重新索引
 - **数字人配置**：外观（模型/缩放/唇形）、语音（引擎/语速/音调/音色）、服装风格、性格设置
 
@@ -295,6 +297,12 @@ Agent SSE 响应 → 按标点分句 → 逐句发送 TTS → 音频推入 Live2
 | GET | `/consumption` | 消费话题分析 |
 | GET | `/satisfaction` | 满意度指标（参与度/完成率/回访率） |
 | GET | `/peak-hours` | 访问高峰时段（24h 分布） |
+| GET | `/tourist-overview` | 游客行为总览 KPI（总游客/平均消费/停留/满意度） |
+| GET | `/tourist-monthly-trend` | 月度访问趋势 |
+| GET | `/tourist-attractions` | 景点访问热度排名 |
+| GET | `/tourist-consumption` | 消费结构分析（门票/餐饮/购物/交通/娱乐） |
+| GET | `/tourist-age-distribution` | 年龄段分布 |
+| GET | `/tourist-satisfaction` | 满意度评分分布 |
 
 ### RAG API (`/adh/rag/v0`)
 
@@ -344,6 +352,9 @@ python main.py          # 端口 8880
 
 # 前端
 cd web && npm run dev   # 端口 3000
+
+# 导入游客行为数据（可选）
+python scripts/import_tourist_data.py   # 从 docs/示范景区公开资料包/*.xlsx 导入
 
 # 访问
 http://localhost:3000

@@ -34,7 +34,6 @@ export function RoutePreferencesChart({ data }: { data: RouteData[] }) {
             </CardHeader>
             <CardBody className="p-4">
                 <VictoryChart
-                    standalone={true}
                     height={250}
                     domainPadding={20}
                     padding={{ top: 20, bottom: 80, left: 50, right: 20 }}

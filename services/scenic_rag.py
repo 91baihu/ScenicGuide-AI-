@@ -72,27 +72,46 @@ class ScenicRAGService:
     # ==================== 嵌入模型 (可选) ====================
 
     def _try_load_embedder(self) -> bool:
-        """尝试加载嵌入模型，失败则标记不可用（快速失败, 5秒超时）"""
+        """尝试加载嵌入模型，失败则标记不可用（线程硬超时 5 秒）"""
         if self._embedder is not None:
             return True
         if getattr(self, '_embedder_tried', False):
             return self._embedding_available
         self._embedder_tried = True
-        try:
-            import os as _os
-            _os.environ.setdefault('HF_HUB_DOWNLOAD_TIMEOUT', '5')
-            import ssl
-            ssl._create_default_https_context = ssl._create_unverified_context
-            from sentence_transformers import SentenceTransformer
-            logger.info(f"[RAG] Trying to load {self.EMBEDDING_MODEL} (5s timeout)...")
-            self._embedder = SentenceTransformer(
-                self.EMBEDDING_MODEL,
-                trust_remote_code=True,
-                cache_folder=_os.path.join(self.persist_dir, 'models'),
-            )
+
+        import threading
+        result = [None]  # [embedder_or_None]
+
+        def _load():
+            try:
+                import os as _os
+                _os.environ.setdefault('HF_HUB_DOWNLOAD_TIMEOUT', '3')
+                _os.environ.setdefault('HF_HUB_DISABLE_TELEMETRY', '1')
+                import ssl
+                ssl._create_default_https_context = ssl._create_unverified_context
+                from sentence_transformers import SentenceTransformer
+                result[0] = SentenceTransformer(
+                    self.EMBEDDING_MODEL,
+                    trust_remote_code=True,
+                    cache_folder=_os.path.join(self.persist_dir, 'models'),
+                )
+            except Exception:
+                result[0] = None
+
+        t = threading.Thread(target=_load, daemon=True)
+        t.start()
+        t.join(timeout=5)  # 最多等 5 秒
+
+        if t.is_alive():
+            # 超时，放弃加载
+            logger.info("[RAG] Model loading timed out, using BM25-only (works offline).")
+            self._embedder = None
+            self._embedding_available = False
+        elif result[0] is not None:
+            self._embedder = result[0]
             self._embedding_available = True
             logger.info("[RAG] Vector search enabled.")
-        except Exception:
+        else:
             logger.info("[RAG] Model not available, using BM25-only (works offline).")
             self._embedder = None
             self._embedding_available = False
@@ -312,6 +331,8 @@ class ScenicRAGService:
 
     def get_stats(self) -> Dict:
         """统计信息"""
+        if not self._documents:
+            self.load_documents()
         sources = {}
         for doc in self._documents:
             src = doc.metadata.get("source", "unknown")

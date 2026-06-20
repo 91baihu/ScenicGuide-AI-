@@ -390,6 +390,62 @@ export async function api_analytics_peak_hours(): Promise<Record<string, unknown
     });
 }
 
+// =========================== Tourist Behavior Analytics APIs ===========================
+
+export async function api_tourist_overview(): Promise<Record<string, unknown>> {
+    const path = `${ANALYTICS_PATH}/tourist-overview`;
+    return get(path, null).then((response: any) => {
+        return response.data || {};
+    }).catch((): Record<string, unknown> => {
+        return {};
+    });
+}
+
+export async function api_tourist_monthly_trend(): Promise<Record<string, unknown>[]> {
+    const path = `${ANALYTICS_PATH}/tourist-monthly-trend`;
+    return get(path, null).then((response: any) => {
+        return response.data || [];
+    }).catch((): Record<string, unknown>[] => {
+        return [] as Record<string, unknown>[];
+    });
+}
+
+export async function api_tourist_attractions(): Promise<Record<string, unknown>[]> {
+    const path = `${ANALYTICS_PATH}/tourist-attractions`;
+    return get(path, null).then((response: any) => {
+        return response.data || [];
+    }).catch((): Record<string, unknown>[] => {
+        return [] as Record<string, unknown>[];
+    });
+}
+
+export async function api_tourist_consumption(): Promise<Record<string, unknown>[]> {
+    const path = `${ANALYTICS_PATH}/tourist-consumption`;
+    return get(path, null).then((response: any) => {
+        return response.data || [];
+    }).catch((): Record<string, unknown>[] => {
+        return [] as Record<string, unknown>[];
+    });
+}
+
+export async function api_tourist_age_distribution(): Promise<Record<string, unknown>[]> {
+    const path = `${ANALYTICS_PATH}/tourist-age-distribution`;
+    return get(path, null).then((response: any) => {
+        return response.data || [];
+    }).catch((): Record<string, unknown>[] => {
+        return [] as Record<string, unknown>[];
+    });
+}
+
+export async function api_tourist_satisfaction(): Promise<Record<string, unknown>[]> {
+    const path = `${ANALYTICS_PATH}/tourist-satisfaction`;
+    return get(path, null).then((response: any) => {
+        return response.data || [];
+    }).catch((): Record<string, unknown>[] => {
+        return [] as Record<string, unknown>[];
+    });
+}
+
 // =========================== RAG Admin APIs ===========================
 const RAG_PATH = BASE_PATH + `/rag/${SERVER_VERSION}`
 

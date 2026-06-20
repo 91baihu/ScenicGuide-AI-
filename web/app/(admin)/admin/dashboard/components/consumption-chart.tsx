@@ -36,7 +36,6 @@ export function ConsumptionChart({ data }: { data: ConsumptionData[] }) {
             </CardHeader>
             <CardBody className="p-4">
                 <VictoryChart
-                    standalone={true}
                     height={250}
                     domainPadding={30}
                     padding={{ top: 20, bottom: 60, left: 50, right: 20 }}

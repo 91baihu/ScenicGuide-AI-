@@ -168,3 +168,114 @@ def api_analytics_peak_hours():
         response.data = []
         response.error(str(e))
     return JSONResponse(content=response.validate(AnalyticsPeakHoursResp), status_code=200)
+
+
+# ========================= 游客行为数据接口 ===========================
+
+class TouristOverviewResp(BaseResponse):
+    data: dict = {}
+
+class TouristTrendResp(BaseResponse):
+    data: list = []
+
+class TouristAttractionsResp(BaseResponse):
+    data: list = []
+
+class TouristConsumptionResp(BaseResponse):
+    data: list = []
+
+class TouristAgeResp(BaseResponse):
+    data: list = []
+
+class TouristSatisfactionResp(BaseResponse):
+    data: list = []
+
+
+@router.get("/tourist-overview", response_model=TouristOverviewResp, summary="游客行为总览")
+def api_tourist_overview():
+    """获取游客行为总览 KPI"""
+    response = Response()
+    try:
+        db = _get_db()
+        from digitalHuman.server.core.api_analytics_v0_impl import get_tourist_overview
+        response.data = get_tourist_overview(db)
+        response.ok("success")
+    except Exception as e:
+        response.data = {}
+        response.error(str(e))
+    return JSONResponse(content=response.validate(TouristOverviewResp), status_code=200)
+
+
+@router.get("/tourist-monthly-trend", response_model=TouristTrendResp, summary="月度访问趋势")
+def api_tourist_monthly_trend():
+    """获取月度访问趋势"""
+    response = Response()
+    try:
+        db = _get_db()
+        from digitalHuman.server.core.api_analytics_v0_impl import get_tourist_monthly_trend
+        response.data = get_tourist_monthly_trend(db)
+        response.ok("success")
+    except Exception as e:
+        response.data = []
+        response.error(str(e))
+    return JSONResponse(content=response.validate(TouristTrendResp), status_code=200)
+
+
+@router.get("/tourist-attractions", response_model=TouristAttractionsResp, summary="景点热度排名")
+def api_tourist_attractions():
+    """获取景点访问热度排名"""
+    response = Response()
+    try:
+        db = _get_db()
+        from digitalHuman.server.core.api_analytics_v0_impl import get_tourist_attraction_popularity
+        response.data = get_tourist_attraction_popularity(db)
+        response.ok("success")
+    except Exception as e:
+        response.data = []
+        response.error(str(e))
+    return JSONResponse(content=response.validate(TouristAttractionsResp), status_code=200)
+
+
+@router.get("/tourist-consumption", response_model=TouristConsumptionResp, summary="消费结构分析")
+def api_tourist_consumption():
+    """获取消费结构分析"""
+    response = Response()
+    try:
+        db = _get_db()
+        from digitalHuman.server.core.api_analytics_v0_impl import get_tourist_consumption_structure
+        response.data = get_tourist_consumption_structure(db)
+        response.ok("success")
+    except Exception as e:
+        response.data = []
+        response.error(str(e))
+    return JSONResponse(content=response.validate(TouristConsumptionResp), status_code=200)
+
+
+@router.get("/tourist-age-distribution", response_model=TouristAgeResp, summary="年龄段分布")
+def api_tourist_age_distribution():
+    """获取年龄段分布"""
+    response = Response()
+    try:
+        db = _get_db()
+        from digitalHuman.server.core.api_analytics_v0_impl import get_tourist_age_distribution
+        response.data = get_tourist_age_distribution(db)
+        response.ok("success")
+    except Exception as e:
+        response.data = []
+        response.error(str(e))
+    return JSONResponse(content=response.validate(TouristAgeResp), status_code=200)
+
+
+@router.get("/tourist-satisfaction", response_model=TouristSatisfactionResp, summary="满意度分布")
+def api_tourist_satisfaction():
+    """获取满意度评分分布"""
+    response = Response()
+    try:
+        db = _get_db()
+        from digitalHuman.server.core.api_analytics_v0_impl import get_tourist_satisfaction_distribution
+        response.data = get_tourist_satisfaction_distribution(db)
+        response.ok("success")
+    except Exception as e:
+        response.data = []
+        response.error(str(e))
+    return JSONResponse(content=response.validate(TouristSatisfactionResp), status_code=200)

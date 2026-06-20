@@ -242,3 +242,35 @@ def get_full_analytics(db: ConversationDB) -> Dict:
         "consumption": analyze_consumption_topics(user_messages),
         "satisfaction": analyze_satisfaction(conversations),
     }
+
+
+# ======================== 游客行为数据分析 ========================
+
+def get_tourist_overview(db: ConversationDB) -> Dict:
+    """获取游客行为总览 KPI"""
+    return db.get_tourist_overview()
+
+
+def get_tourist_monthly_trend(db: ConversationDB) -> List[Dict]:
+    """获取月度访问趋势"""
+    return db.get_tourist_monthly_trend()
+
+
+def get_tourist_attraction_popularity(db: ConversationDB, limit: int = 10) -> List[Dict]:
+    """获取景点访问热度排名"""
+    return db.get_tourist_attraction_popularity(limit)
+
+
+def get_tourist_consumption_structure(db: ConversationDB) -> List[Dict]:
+    """获取消费结构分析"""
+    return db.get_tourist_consumption_structure()
+
+
+def get_tourist_age_distribution(db: ConversationDB) -> List[Dict]:
+    """获取年龄段分布"""
+    return db.get_tourist_age_distribution()
+
+
+def get_tourist_satisfaction_distribution(db: ConversationDB) -> List[Dict]:
+    """获取满意度评分分布"""
+    return db.get_tourist_satisfaction_distribution()

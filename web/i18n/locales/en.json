@@ -122,6 +122,10 @@
           "title": "AI Agent",
           "provider": "Provider"
         },
+        "character": {
+          "title": "Character",
+          "tip": "Choose your favorite digital human character. Click to switch."
+        },
         "background": {
           "title": "Background",
           "formatError": "Only image formats are supported (JPG/PNG/WebP)",
@@ -273,7 +277,20 @@
       "consumption": "Consumption Analysis",
       "satisfaction": "Satisfaction",
       "peakHours": "Peak Hours",
-      "noData": "No data yet. Start a conversation to view analytics."
+      "noData": "No data yet. Start a conversation to view analytics.",
+      "tourist": {
+        "title": "Tourist Behavior Analysis",
+        "noData": "No tourist behavior data",
+        "totalTourists": "Unique Tourists",
+        "avgCost": "Avg Spending",
+        "avgStay": "Avg Stay (h)",
+        "avgSatisfaction": "Avg Satisfaction",
+        "monthlyTrend": "Monthly Visit Trend",
+        "attractionPopularity": "Attraction Popularity",
+        "consumptionStructure": "Spending Structure",
+        "ageDistribution": "Age Distribution",
+        "satisfactionDistribution": "Satisfaction Distribution"
+      }
     },
     "knowledge": {
       "title": "Knowledge Base",
