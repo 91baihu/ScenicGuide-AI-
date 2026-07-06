@@ -310,7 +310,7 @@ export async function api_agent_get_providers(): Promise<{ name: string; base_ur
     const path = `${AGENT_PATH}/providers`;
     return get(path, null).then((response: any) => {
         return response.data || [];
-    }).catch(() => {
+    }).catch((): any[] => {
         return [];
     });
 }

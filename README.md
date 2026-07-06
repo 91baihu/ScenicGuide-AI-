@@ -132,7 +132,6 @@ npm install && cd ..
 cp configs/config_template.yaml configs/config.yaml
 ```
 
-默认配置已内置 DeepSeek API Key，**无需额外配置即可使用**。如需更换密钥，启动后在设置页修改。
 
 ### 3. 启动服务
 

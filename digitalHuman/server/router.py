@@ -68,7 +68,14 @@ app.add_exception_handler(StarletteHTTPException, global_exception_handler)
 app.add_exception_handler(Exception, global_exception_handler)
 logger.info("[Server] Global exception handler registered")
 
-CORS_ORIGINS = getattr(config.SERVER, 'CORS_ORIGINS', ["http://localhost:3000", "http://localhost:8880"])
+CORS_ORIGINS = getattr(config.SERVER, 'CORS_ORIGINS', [
+    "http://localhost:3000",
+    "http://localhost:8880",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:8880",
+    "http://0.0.0.0:3000",
+    "http://0.0.0.0:8880",
+])
 logger.info(f"[Server] CORS origins: {CORS_ORIGINS}")
 
 app.add_middleware(
